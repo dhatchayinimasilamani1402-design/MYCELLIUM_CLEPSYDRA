@@ -182,9 +182,9 @@ window.CLEPSYDRA_LEVELS = [
   },
   {
     id: 4,
-    name: 'The Pendulum Vault',
-    subtitle: 'Soar on water springs and slip past swinging clock pendulums',
-    timeLimit: 72,
+    name: 'Rapid Siphon',
+    subtitle: 'Ride water springs through timed gates and rapid barrier cycles',
+    timeLimit: 68,
     theme: {
       skyTop: '#121536',
       skyBottom: '#23295e',
@@ -194,40 +194,42 @@ window.CLEPSYDRA_LEVELS = [
       platBody: '#25294a',
       platTrim: '#cbd5e1',
     },
-    spawn: { x: 60, y: 430 },
+    spawn: { x: 58, y: 430 },
     goal: { x: 878, y: 98 },
     platforms: [
       { x: 20, y: 480, w: 170, h: 36 },
       { x: 240, y: 470, w: 120, h: 28 },
-      { x: 420, y: 300, w: 130, h: 26 },
+      { x: 420, y: 300, w: 135, h: 26 },
       { x: 140, y: 180, w: 140, h: 26 },
       { x: 630, y: 370, w: 130, h: 26 },
       { x: 790, y: 150, w: 145, h: 26 },
     ],
     movingPlatforms: [
-      { x: 540, y: 165, w: 110, h: 22, ax: 500, ay: 180, bx: 625, by: 160, speed: 1.9 },
+      { x: 540, y: 165, w: 110, h: 22, ax: 500, ay: 180, bx: 625, by: 160, speed: 2.0 },
     ],
     crumblePlatforms: [
       { x: 315, y: 180, w: 85, h: 20 },
     ],
     gears: [
-      { x: 700, y: 270, r: 26, speed: -2.8 },
+      { x: 700, y: 270, r: 26, speed: -2.9 },
     ],
     steamVents: [],
     pendulums: [
-      { pivotX: 350, pivotY: 20, length: 240, bobR: 22, maxAngle: 0.62, speed: 2.0, offset: 0 },
-      { pivotX: 600, pivotY: 10, length: 225, bobR: 22, maxAngle: 0.58, speed: 2.2, offset: 1.6 },
+      { pivotX: 350, pivotY: 20, length: 240, bobR: 22, maxAngle: 0.62, speed: 2.15, offset: 0 },
+      { pivotX: 600, pivotY: 10, length: 225, bobR: 22, maxAngle: 0.58, speed: 2.3, offset: 1.6 },
     ],
     bouncePads: [
       { x: 268, y: 458, w: 64, h: 12 },
       { x: 663, y: 358, w: 64, h: 12 },
     ],
     gates: [
+      { x: 540, y: 210, w: 14, h: 90, openAt: 0.5 },
       { x: 832, y: 60, w: 14, h: 90, openAt: 1.0 },
     ],
     barriers: [
-      { x: 480, y: 215, w: 14, h: 85, type: 'amber', period: 3.6, offset: 0 },
-      { x: 690, y: 285, w: 14, h: 85, type: 'red', period: 3.6, offset: 1.1 },
+      { x: 480, y: 215, w: 14, h: 85, type: 'amber', period: 3.4, offset: 0 },
+      { x: 690, y: 285, w: 14, h: 85, type: 'red', period: 3.2, offset: 1.1 },
+      { x: 210, y: 95, w: 14, h: 85, type: 'cyan', period: 4, offset: 0 },
     ],
     shards: [
       { x: 300, y: 330 },
@@ -237,6 +239,10 @@ window.CLEPSYDRA_LEVELS = [
       { x: 695, y: 326 },
       { x: 590, y: 122 },
       { x: 840, y: 108 },
+    ],
+    hints: [
+      { x: 547, y: 185, text: '50% Gate' },
+      { x: 839, y: 34, text: '100% Gate' },
     ],
   },
   {

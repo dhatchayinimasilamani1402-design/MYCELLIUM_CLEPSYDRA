@@ -37,6 +37,9 @@ window.CLEPSYDRA_LEVELS = [
     gates: [
       { x: 822, y: 120, w: 14, h: 90, openAt: 1.0 },
     ],
+    barriers: [
+      { x: 560, y: 260, w: 14, h: 80, type: 'cyan', period: 5, offset: 0 },
+    ],
     shards: [
       { x: 365, y: 358 },
       { x: 155, y: 248 },
@@ -85,6 +88,9 @@ window.CLEPSYDRA_LEVELS = [
     bouncePads: [],
     gates: [
       { x: 830, y: 82, w: 14, h: 90, openAt: 1.0 },
+    ],
+    barriers: [
+      { x: 465, y: 330, w: 14, h: 80, type: 'amber', period: 4, offset: 0 },
     ],
     shards: [
       { x: 295, y: 390 },
@@ -142,6 +148,10 @@ window.CLEPSYDRA_LEVELS = [
     gates: [
       { x: 832, y: 102, w: 14, h: 90, openAt: 1.0 },
     ],
+    barriers: [
+      { x: 445, y: 345, w: 14, h: 85, type: 'red', period: 3.8, offset: 0.4 },
+      { x: 660, y: 205, w: 14, h: 85, type: 'cyan', period: 4, offset: 0 },
+    ],
     shards: [
       { x: 230, y: 405 },
       { x: 450, y: 392 },
@@ -195,6 +205,10 @@ window.CLEPSYDRA_LEVELS = [
     ],
     gates: [
       { x: 832, y: 60, w: 14, h: 90, openAt: 1.0 },
+    ],
+    barriers: [
+      { x: 480, y: 215, w: 14, h: 85, type: 'amber', period: 3.6, offset: 0 },
+      { x: 690, y: 285, w: 14, h: 85, type: 'red', period: 3.6, offset: 1.1 },
     ],
     shards: [
       { x: 300, y: 330 },
@@ -257,6 +271,11 @@ window.CLEPSYDRA_LEVELS = [
     ],
     gates: [
       { x: 838, y: 54, w: 14, h: 90, openAt: 1.0 },
+    ],
+    barriers: [
+      { x: 395, y: 360, w: 14, h: 85, type: 'red', period: 3.4, offset: 0.2 },
+      { x: 575, y: 200, w: 14, h: 85, type: 'amber', period: 3.2, offset: 0.8 },
+      { x: 150, y: 145, w: 14, h: 85, type: 'cyan', period: 4, offset: 0 },
     ],
     shards: [
       { x: 200, y: 418 },

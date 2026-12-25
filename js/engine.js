@@ -474,6 +474,38 @@ class GameEngine {
       }
     }
 
+    // Hazards: red / amber / cyan barriers
+    for (const b of (this.level.barriers || [])) {
+      if (!this._overlap(p, b)) continue;
+      if (b.type === 'red') {
+        const cycle = (this.time + b.offset) % b.period;
+        const active = cycle < b.period * 0.45;
+        if (active) {
+          this._onHazardHit('Hit a Red Barrier', 'Wait for the crimson pulse to turn SAFE before crossing.');
+          return;
+        }
+      } else if (b.type === 'amber') {
+        const cycle = (this.time + b.offset) % b.period;
+        const active = cycle < b.period * 0.65;
+        if (active) {
+          // Safe to cross, but slows movement dramatically
+          p.vx *= 0.45;
+          if (Math.random() < 0.25) {
+            this._spawnParticles(px, py, '#fbbf24', 1, 55);
+          }
+        }
+      } else if (b.type === 'cyan') {
+        // Always safe: gentle water-flow boost
+        p.vx *= 1.12;
+        if (p.vy > -180 && !p.grounded) {
+          p.vy -= 14;
+        }
+        if (Math.random() < 0.3) {
+          this._spawnParticles(px, py, '#5eead4', 1, 70);
+        }
+      }
+    }
+
     // Hazards: spinning gears
     const px = p.x + p.w / 2;
     const py = p.y + p.h / 2;
@@ -633,6 +665,7 @@ class GameEngine {
       this._drawBouncePads();
       this._drawGears();
       this._drawPendulums();
+      this._drawBarriers();
       this._drawGates(theme);
       this._drawGoal(theme);
       this._drawShards(theme);
@@ -1077,6 +1110,98 @@ class GameEngine {
       ctx.stroke();
     }
     ctx.restore();
+  }
+
+  _drawBarriers() {
+    const ctx = this.ctx;
+    for (const b of (this.level.barriers || [])) {
+      const cycle = (this.time + b.offset) % b.period;
+      const cx = b.x + b.w / 2;
+
+      ctx.save();
+      if (b.type === 'red') {
+        const active = cycle < b.period * 0.45;
+        const warning = !active && cycle > b.period * 0.8;
+
+        if (active) {
+          // Solid glowing danger beam
+          const glow = ctx.createLinearGradient(b.x - 10, 0, b.x + b.w + 10, 0);
+          glow.addColorStop(0, 'rgba(244, 63, 94, 0)');
+          glow.addColorStop(0.5, 'rgba(244, 63, 94, 0.9)');
+          glow.addColorStop(1, 'rgba(244, 63, 94, 0)');
+          ctx.fillStyle = glow;
+          ctx.fillRect(b.x - 10, b.y, b.w + 20, b.h);
+          ctx.fillStyle = '#fda4af';
+          ctx.fillRect(b.x + 4, b.y, b.w - 8, b.h);
+        } else {
+          // Safe dim dashed outline (flickers amber-red when about to activate)
+          ctx.strokeStyle = warning ? '#fb923c' : 'rgba(244, 63, 94, 0.35)';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([5, 6]);
+          ctx.strokeRect(b.x + 2, b.y, b.w - 4, b.h);
+          ctx.setLineDash([]);
+        }
+
+        // Top emitter & clear status badge
+        ctx.fillStyle = active ? '#f43f5e' : warning ? '#fb923c' : '#475569';
+        ctx.fillRect(b.x - 3, b.y - 6, b.w + 6, 8);
+        ctx.fillStyle = active ? '#fda4af' : warning ? '#fde68a' : '#94a3b8';
+        ctx.font = 'bold 9px "Segoe UI", system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(active ? 'DANGER' : warning ? 'WAIT' : 'SAFE', cx, b.y - 10);
+      } else if (b.type === 'amber') {
+        const active = cycle < b.period * 0.65;
+        if (active) {
+          ctx.fillStyle = 'rgba(245, 158, 11, 0.35)';
+          ctx.fillRect(b.x, b.y, b.w, b.h);
+          ctx.strokeStyle = '#fbbf24';
+          ctx.lineWidth = 1.6;
+          ctx.strokeRect(b.x, b.y, b.w, b.h);
+          // Caution stripes
+          for (let yy = b.y + 8; yy < b.y + b.h; yy += 14) {
+            ctx.beginPath();
+            ctx.moveTo(b.x, yy);
+            ctx.lineTo(b.x + b.w, yy - 6);
+            ctx.stroke();
+          }
+        } else {
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.3)';
+          ctx.setLineDash([4, 6]);
+          ctx.strokeRect(b.x + 2, b.y, b.w - 4, b.h);
+          ctx.setLineDash([]);
+        }
+        ctx.fillStyle = active ? '#f59e0b' : '#475569';
+        ctx.fillRect(b.x - 3, b.y - 6, b.w + 6, 8);
+        ctx.fillStyle = active ? '#fde68a' : '#94a3b8';
+        ctx.font = 'bold 9px "Segoe UI", system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(active ? 'SLOW' : 'CLEAR', cx, b.y - 10);
+      } else if (b.type === 'cyan') {
+        // Safe water-flow boost barrier
+        const pulse = 0.7 + 0.3 * Math.sin(this.time * 4);
+        const g = ctx.createLinearGradient(b.x - 6, 0, b.x + b.w + 6, 0);
+        g.addColorStop(0, 'rgba(94, 234, 212, 0)');
+        g.addColorStop(0.5, `rgba(94, 234, 212, ${0.45 * pulse})`);
+        g.addColorStop(1, 'rgba(94, 234, 212, 0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(b.x - 6, b.y, b.w + 12, b.h);
+        ctx.strokeStyle = '#5eead4';
+        ctx.lineWidth = 1.4;
+        ctx.strokeRect(b.x + 3, b.y, b.w - 6, b.h);
+
+        ctx.fillStyle = '#5eead4';
+        ctx.fillRect(b.x - 3, b.y - 6, b.w + 6, 8);
+        ctx.fillStyle = '#ccfbf1';
+        ctx.font = 'bold 9px "Segoe UI", system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('BOOST', cx, b.y - 10);
+      }
+
+      // Bottom anchor cap
+      ctx.fillStyle = '#334155';
+      ctx.fillRect(b.x - 3, b.y + b.h - 2, b.w + 6, 6);
+      ctx.restore();
+    }
   }
 
   _drawGates(theme) {

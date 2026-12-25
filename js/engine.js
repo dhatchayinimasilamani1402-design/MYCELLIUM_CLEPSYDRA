@@ -305,6 +305,7 @@ class GameEngine {
       const shouldOpen = this.targetVesselFill >= gt.openAt - 0.001;
       if (shouldOpen && !gt.isOpen) {
         gt.isOpen = true;
+        if (this.sound.gateOpen) this.sound.gateOpen();
         this._spawnParticles(gt.x + gt.w / 2, gt.y + gt.h / 2, this.level.theme.accent, 14, 130);
         this._spawnText(gt.x + gt.w / 2, gt.y - 12, 'GATE OPEN', this.level.theme.accent);
       } else if (!shouldOpen && gt.isOpen) {
@@ -523,6 +524,7 @@ class GameEngine {
         const gRect = { x: gt.x - 4, y: gt.y, w: gt.w + 8, h: gt.h };
         if (this._overlap(p, gRect) && this.floatingTexts.length === 0) {
           const pct = Math.round(gt.openAt * 100);
+          if (this.sound.bump) this.sound.bump();
           this._spawnParticles(gt.x, py, '#fde68a', 4, 80);
           this._spawnText(gt.x + gt.w / 2, gt.y - 22, `Need ${pct}% Water`, '#fde68a');
         }

@@ -6,6 +6,8 @@ class SoundFX {
   constructor() {
     this.ctx = null;
     this.muted = false;
+    this.ambientTimer = null;
+    this.ambientStep = 0;
   }
 
   unlock() {
@@ -18,6 +20,36 @@ class SoundFX {
     if (this.ctx && this.ctx.state === 'suspended') {
       this.ctx.resume().catch(() => {});
     }
+    this.startAmbient();
+  }
+
+  startAmbient() {
+    if (this.ambientTimer || !this.ctx) return;
+    // Gentle subterranean pentatonic notes + occasional water drip
+    const notes = [261.63, 293.66, 329.63, 392.0, 440.0, 329.63, 293.66, 196.0];
+    this.ambientTimer = setInterval(() => {
+      if (this.muted || !this.ctx || this.ctx.state !== 'running') return;
+      const f = notes[this.ambientStep % notes.length];
+      this._tone('sine', f, f * 0.995, 1.4, 0.025);
+      if (Math.random() < 0.35) {
+        this.drip();
+      }
+      this.ambientStep++;
+    }, 1150);
+  }
+
+  drip() {
+    const f = 920 + Math.random() * 480;
+    this._tone('sine', f, f * 1.45, 0.09, 0.045, Math.random() * 0.25);
+  }
+
+  gateOpen() {
+    this._tone('triangle', 220, 330, 0.26, 0.14);
+    this._tone('sine', 440, 587.33, 0.3, 0.11, 0.08);
+  }
+
+  bump() {
+    this._tone('square', 150, 95, 0.09, 0.08);
   }
 
   toggleMute() {

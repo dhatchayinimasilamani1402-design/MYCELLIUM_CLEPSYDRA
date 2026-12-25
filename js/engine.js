@@ -35,6 +35,8 @@ class GameEngine {
     this.portalUnlocked = false;
     this.collectedCount = 0;
     this.totalShards = 0;
+    this.vesselFill = 0;
+    this.targetVesselFill = 0;
 
     this.player = null;
     this.playerTrail = [];
@@ -177,6 +179,8 @@ class GameEngine {
 
     this.collectedCount = 0;
     this.totalShards = this.shards.length;
+    this.vesselFill = 0;
+    this.targetVesselFill = 0;
     this.state = 'playing';
 
     if (this.callbacks.onHudUpdate) {
@@ -240,6 +244,9 @@ class GameEngine {
     }
 
     if (this.shake > 0) this.shake = Math.max(0, this.shake - dt * 28);
+
+    // Smoothly fill the Clepsydra Vessel as hyphae channels deliver water
+    this.vesselFill += (this.targetVesselFill - this.vesselFill) * Math.min(1, dt * 3.5);
 
     // Update particles & texts
     for (let i = this.particles.length - 1; i >= 0; i--) {
@@ -433,6 +440,7 @@ class GameEngine {
       if (dist < 26) {
         sh.collected = true;
         this.collectedCount++;
+        this.targetVesselFill = this.collectedCount / Math.max(1, this.totalShards);
         this.sound.shard(this.collectedCount - 1);
         this._spawnParticles(sh.x, sh.y, this.level.theme.gold, 12, 140);
         this._spawnText(sh.x, sh.y - 12, '+1', '#fde047');
@@ -590,6 +598,7 @@ class GameEngine {
     if (this.level) {
       this._drawSteamVents();
       this._drawPlatforms(theme);
+      this._drawActiveHyphaeChannels(theme);
       this._drawBouncePads();
       this._drawGears();
       this._drawPendulums();
@@ -987,39 +996,117 @@ class GameEngine {
     }
   }
 
+  _drawActiveHyphaeChannels(theme) {
+    const ctx = this.ctx;
+    const g = this.level.goal;
+    ctx.save();
+    for (let i = 0; i < this.shards.length; i++) {
+      const sh = this.shards[i];
+      if (!sh.collected) continue;
+
+      const midX = (sh.x + g.x) / 2;
+      const midY = (sh.y + g.y) / 2 - 28 + Math.sin(this.time * 2 + i) * 6;
+
+      // Glowing hyphae conduit line
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.35)';
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.moveTo(sh.x, sh.y);
+      ctx.quadraticCurveTo(midX, midY, g.x, g.y);
+      ctx.stroke();
+
+      // Inner bright core
+      ctx.strokeStyle = theme.accent;
+      ctx.globalAlpha = 0.7;
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.moveTo(sh.x, sh.y);
+      ctx.quadraticCurveTo(midX, midY, g.x, g.y);
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+
+      // Animated flowing water droplets along the quadratic curve
+      for (let d = 0; d < 2; d++) {
+        const t = (this.time * 0.65 + i * 0.17 + d * 0.5) % 1;
+        const u = 1 - t;
+        const px = u * u * sh.x + 2 * u * t * midX + t * t * g.x;
+        const py = u * u * sh.y + 2 * u * t * midY + t * t * g.y;
+        ctx.fillStyle = '#e0f2fe';
+        ctx.beginPath();
+        ctx.arc(px, py, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Source node ring
+      ctx.strokeStyle = theme.gold;
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(sh.x, sh.y, 6, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
   _drawGoal(theme) {
     const ctx = this.ctx;
     const g = this.level.goal;
+    const r = 24;
     const pulse = Math.sin(this.time * 5) * 4;
+    const fill = Math.max(0, Math.min(1, this.vesselFill));
 
     if (this.portalUnlocked) {
-      const aura = ctx.createRadialGradient(g.x, g.y, 4, g.x, g.y, 46 + pulse);
-      aura.addColorStop(0, 'rgba(94, 234, 212, 0.7)');
+      const aura = ctx.createRadialGradient(g.x, g.y, 4, g.x, g.y, 48 + pulse);
+      aura.addColorStop(0, 'rgba(94, 234, 212, 0.75)');
       aura.addColorStop(1, 'rgba(94, 234, 212, 0)');
       ctx.fillStyle = aura;
       ctx.beginPath();
-      ctx.arc(g.x, g.y, 46 + pulse, 0, Math.PI * 2);
+      ctx.arc(g.x, g.y, 48 + pulse, 0, Math.PI * 2);
       ctx.fill();
     }
 
+    // Clip to vessel interior to draw rising water level
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(g.x, g.y, r - 2, 0, Math.PI * 2);
+    ctx.clip();
+
+    // Dark glass interior
+    ctx.fillStyle = 'rgba(10, 18, 34, 0.85)';
+    ctx.fillRect(g.x - r, g.y - r, r * 2, r * 2);
+
+    // Rising water fill with wave top
+    if (fill > 0.01) {
+      const waterTop = g.y + r - fill * (r * 2);
+      const wg = ctx.createLinearGradient(0, waterTop, 0, g.y + r);
+      wg.addColorStop(0, this.portalUnlocked ? '#5eead4' : '#38bdf8');
+      wg.addColorStop(1, '#0369a1');
+      ctx.fillStyle = wg;
+      ctx.beginPath();
+      ctx.moveTo(g.x - r, g.y + r);
+      for (let x = g.x - r; x <= g.x + r; x += 4) {
+        const wave = Math.sin((x - g.x) * 0.2 + this.time * 5) * 2;
+        ctx.lineTo(x, waterTop + wave);
+      }
+      ctx.lineTo(g.x + r, g.y + r);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+
     // Ornate Clepsydra Vessel ring
-    ctx.strokeStyle = this.portalUnlocked ? theme.accent : '#64748b';
+    ctx.strokeStyle = this.portalUnlocked ? theme.accent : '#94a3b8';
     ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.arc(g.x, g.y, 24, 0, Math.PI * 2);
+    ctx.arc(g.x, g.y, r, 0, Math.PI * 2);
     ctx.stroke();
 
-    ctx.fillStyle = this.portalUnlocked ? 'rgba(94, 234, 212, 0.25)' : 'rgba(15, 23, 42, 0.65)';
-    ctx.beginPath();
-    ctx.arc(g.x, g.y, 20, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Inner symbol
-    ctx.fillStyle = this.portalUnlocked ? '#ffffff' : '#94a3b8';
-    ctx.font = 'bold 20px sans-serif';
+    // Percentage label when filling, hourglass when unlocked
+    ctx.fillStyle = '#ffffff';
+    ctx.font = 'bold 13px "Segoe UI", system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-    ctx.fillText(this.portalUnlocked ? '⧗' : '🔒', g.x, g.y + 1);
+    const pct = Math.round(fill * 100);
+    ctx.fillText(this.portalUnlocked ? '⧗' : `${pct}%`, g.x, g.y + 1);
     ctx.textBaseline = 'alphabetic';
   }
 

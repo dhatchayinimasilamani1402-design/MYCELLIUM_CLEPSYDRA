@@ -37,6 +37,7 @@
       </div>
 
       <div class="hud-group">
+        <button id="btn-pause" class="icon-btn" title="Pause (P / Esc)" aria-label="Pause Game">⏸</button>
         <button id="btn-restart" class="icon-btn" title="Restart Level (R)" aria-label="Restart Level">↻</button>
         <button id="btn-mute" class="icon-btn" title="Toggle Sound (M)" aria-label="Toggle Sound">🔊</button>
         <button id="btn-menu" class="icon-btn" title="Level Select" aria-label="Level Select">☰</button>
@@ -77,6 +78,20 @@
           <h2>Select Chamber</h2>
           <div id="level-grid" class="level-grid"></div>
           <button id="btn-back-title" class="btn btn-secondary">Back</button>
+        </div>
+      </section>
+
+      <!-- Pause Overlay -->
+      <section id="overlay-pause" class="overlay hidden">
+        <div class="card result-card">
+          <div class="result-badge success">⏸</div>
+          <h2>Game Paused</h2>
+          <p class="result-sub">Take a breath — the clepsydra waits for you.</p>
+          <div class="btn-row">
+            <button id="btn-pause-menu" class="btn btn-secondary">Levels</button>
+            <button id="btn-pause-restart" class="btn btn-secondary">Restart</button>
+            <button id="btn-resume" class="btn btn-primary">Resume</button>
+          </div>
         </div>
       </section>
 

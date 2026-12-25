@@ -19,6 +19,7 @@
 
   const overlayTitle = document.getElementById('overlay-title');
   const overlayLevels = document.getElementById('overlay-levels');
+  const overlayPause = document.getElementById('overlay-pause');
   const overlayComplete = document.getElementById('overlay-complete');
   const overlayGameOver = document.getElementById('overlay-gameover');
   const overlayVictory = document.getElementById('overlay-victory');
@@ -59,9 +60,22 @@
   function hideAllOverlays() {
     overlayTitle.classList.add('hidden');
     overlayLevels.classList.add('hidden');
+    overlayPause.classList.add('hidden');
     overlayComplete.classList.add('hidden');
     overlayGameOver.classList.add('hidden');
     overlayVictory.classList.add('hidden');
+  }
+
+  function togglePause() {
+    if (engine.state === 'playing') {
+      sound.click();
+      engine.setState('paused');
+      overlayPause.classList.remove('hidden');
+    } else if (engine.state === 'paused') {
+      sound.click();
+      engine.setState('playing');
+      overlayPause.classList.add('hidden');
+    }
   }
 
   function showBanner(level) {
@@ -165,6 +179,10 @@
     hideAllOverlays();
     overlayTitle.classList.remove('hidden');
   });
+  document.getElementById('btn-pause').addEventListener('click', togglePause);
+  document.getElementById('btn-resume').addEventListener('click', togglePause);
+  document.getElementById('btn-pause-restart').addEventListener('click', () => startLevel(engine.levelIndex));
+  document.getElementById('btn-pause-menu').addEventListener('click', openLevelSelect);
   document.getElementById('btn-restart').addEventListener('click', () => startLevel(engine.levelIndex));
   document.getElementById('btn-menu').addEventListener('click', openLevelSelect);
   document.getElementById('btn-mute').addEventListener('click', (e) => {
@@ -196,7 +214,10 @@
         engine.triggerJump();
       }
     }
-    if (e.code === 'KeyR' && engine.state === 'playing') {
+    if (e.code === 'KeyP' || e.code === 'Escape') {
+      togglePause();
+    }
+    if (e.code === 'KeyR' && (engine.state === 'playing' || engine.state === 'paused')) {
       startLevel(engine.levelIndex);
     }
     if (e.code === 'KeyM') {

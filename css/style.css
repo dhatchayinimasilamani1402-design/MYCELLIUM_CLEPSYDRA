@@ -363,6 +363,18 @@ kbd {
   border-color: rgba(94, 234, 212, 0.55);
 }
 
+.level-tile.locked {
+  opacity: 0.45;
+  cursor: not-allowed;
+  border-color: rgba(148, 163, 184, 0.25);
+}
+
+.level-tile.locked:hover {
+  transform: none;
+  border-color: rgba(148, 163, 184, 0.25);
+  background: rgba(255, 255, 255, 0.06);
+}
+
 .level-tile-num {
   font-size: 1.2rem;
   font-weight: 900;

@@ -26,6 +26,9 @@
   const sound = new window.SoundFX();
   let bannerTimer = null;
   let clearedLevels = loadCleared();
+  let maxUnlocked = clearedLevels.length > 0
+    ? Math.min(window.CLEPSYDRA_LEVELS.length - 1, Math.max(...clearedLevels) + 1)
+    : 0;
 
   const engine = new window.GameEngine(canvas, sound, {
     onHudUpdate: updateHud,
@@ -68,6 +71,7 @@
   }
 
   function startLevel(index) {
+    if (index > maxUnlocked) return;
     sound.unlock();
     sound.click();
     hideAllOverlays();
@@ -90,6 +94,9 @@
     if (!clearedLevels.includes(result.levelIndex)) {
       clearedLevels.push(result.levelIndex);
       saveCleared();
+    }
+    if (result.levelIndex + 1 > maxUnlocked && result.levelIndex + 1 < window.CLEPSYDRA_LEVELS.length) {
+      maxUnlocked = result.levelIndex + 1;
     }
     hideAllOverlays();
     if (result.isLast) {
@@ -115,13 +122,17 @@
     window.CLEPSYDRA_LEVELS.forEach((lvl, idx) => {
       const btn = document.createElement('button');
       const cleared = clearedLevels.includes(idx);
-      btn.className = `level-tile${cleared ? ' cleared' : ''}`;
+      const locked = idx > maxUnlocked;
+      btn.className = `level-tile${cleared ? ' cleared' : ''}${locked ? ' locked' : ''}`;
+      btn.disabled = locked;
       btn.innerHTML = `
-        <span class="level-tile-num">${lvl.id}</span>
+        <span class="level-tile-num">${locked ? '🔒' : lvl.id}</span>
         <span class="level-tile-name">${lvl.name}</span>
-        <span class="level-tile-status">${cleared ? '✓ Cleared' : `${lvl.timeLimit}s`}</span>
+        <span class="level-tile-status">${locked ? 'Locked' : cleared ? '✓ Cleared' : `${lvl.timeLimit}s`}</span>
       `;
-      btn.addEventListener('click', () => startLevel(idx));
+      if (!locked) {
+        btn.addEventListener('click', () => startLevel(idx));
+      }
       levelGrid.appendChild(btn);
     });
   }

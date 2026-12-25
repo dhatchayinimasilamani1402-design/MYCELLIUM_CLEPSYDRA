@@ -152,7 +152,7 @@ html, body {
   border-radius: 16px;
   overflow: hidden;
   border: 2px solid var(--card-border);
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow), 0 0 36px rgba(94, 234, 212, 0.16);
   background: #0d1426;
 }
 

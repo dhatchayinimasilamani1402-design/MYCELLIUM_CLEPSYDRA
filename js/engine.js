@@ -711,6 +711,13 @@ class GameEngine {
     // Underground shimmering water channel at cavern floor
     this._drawWaterChannel(theme);
 
+    // Subtle cinematic vignette for atmospheric depth
+    const vig = ctx.createRadialGradient(this.W / 2, this.H / 2, this.H * 0.42, this.W / 2, this.H / 2, this.W * 0.65);
+    vig.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    vig.addColorStop(1, 'rgba(4, 8, 18, 0.38)');
+    ctx.fillStyle = vig;
+    ctx.fillRect(0, 0, this.W, this.H);
+
     // Particles
     for (const pt of this.particles) {
       ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);

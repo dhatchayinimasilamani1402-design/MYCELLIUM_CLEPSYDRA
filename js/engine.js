@@ -1,0 +1,816 @@
+/**
+ * Clepsydra 2D HTML5 Canvas Game Engine.
+ * Handles physics, collisions, hazards, particles, and rendering.
+ */
+class GameEngine {
+  constructor(canvas, sound, callbacks) {
+    this.canvas = canvas;
+    this.ctx = canvas.getContext('2d');
+    this.sound = sound;
+    this.callbacks = callbacks || {};
+
+    this.W = 960;
+    this.H = 540;
+    this.GRAVITY = 1400;
+    this.MOVE_SPEED = 265;
+    this.JUMP_VEL = -560;
+    this.BOUNCE_VEL = -790;
+
+    this.state = 'title'; // 'title' | 'playing' | 'won' | 'lost'
+    this.levelIndex = 0;
+    this.level = null;
+
+    this.input = { left: false, right: false, jumpHeld: false, jumpBuffer: 0 };
+    this.time = 0;
+    this.timeLeft = 60;
+    this.shake = 0;
+    this.portalUnlocked = false;
+    this.collectedCount = 0;
+    this.totalShards = 0;
+
+    this.player = null;
+    this.movingPlatforms = [];
+    this.crumblePlatforms = [];
+    this.shards = [];
+    this.particles = [];
+    this.floatingTexts = [];
+    this.dust = this._createDust(32);
+
+    this.rafId = null;
+    this.lastFrame = 0;
+  }
+
+  _createDust(count) {
+    const arr = [];
+    for (let i = 0; i < count; i++) {
+      arr.push({
+        x: Math.random() * this.W,
+        y: Math.random() * this.H,
+        r: 1 + Math.random() * 2,
+        speed: 8 + Math.random() * 14,
+        alpha: 0.15 + Math.random() * 0.35,
+      });
+    }
+    return arr;
+  }
+
+  startLoop() {
+    if (this.rafId) return;
+    this.lastFrame = performance.now();
+    const tick = (now) => {
+      const dt = Math.min(0.05, Math.max(0.001, (now - this.lastFrame) / 1000));
+      this.lastFrame = now;
+      this.update(dt);
+      this.render();
+      this.rafId = requestAnimationFrame(tick);
+    };
+    this.rafId = requestAnimationFrame(tick);
+  }
+
+  loadLevel(index) {
+    this.levelIndex = index;
+    const raw = window.CLEPSYDRA_LEVELS[index];
+    this.level = raw;
+    this.time = 0;
+    this.timeLeft = raw.timeLimit;
+    this.shake = 0;
+    this.portalUnlocked = false;
+    this.particles = [];
+    this.floatingTexts = [];
+
+    this.player = {
+      x: raw.spawn.x,
+      y: raw.spawn.y,
+      w: 28,
+      h: 34,
+      vx: 0,
+      vy: 0,
+      grounded: false,
+      coyote: 0,
+      facing: 1,
+      scaleX: 1,
+      scaleY: 1,
+      invuln: 0,
+    };
+
+    this.movingPlatforms = raw.movingPlatforms.map((p) => ({
+      ...p,
+      prevX: p.x,
+      prevY: p.y,
+      dx: 0,
+      dy: 0,
+      phase: 0,
+    }));
+
+    this.crumblePlatforms = raw.crumblePlatforms.map((p) => ({
+      ...p,
+      state: 'solid', // 'solid' | 'shaking' | 'gone'
+      timer: 0,
+    }));
+
+    this.shards = raw.shards.map((s) => ({
+      ...s,
+      collected: false,
+      bobOffset: Math.random() * Math.PI * 2,
+    }));
+
+    this.collectedCount = 0;
+    this.totalShards = this.shards.length;
+    this.state = 'playing';
+
+    if (this.callbacks.onHudUpdate) {
+      this.callbacks.onHudUpdate(this.getHudState());
+    }
+  }
+
+  getHudState() {
+    return {
+      levelNum: this.levelIndex + 1,
+      totalLevels: window.CLEPSYDRA_LEVELS.length,
+      collected: this.collectedCount,
+      totalShards: this.totalShards,
+      timeLeft: this.timeLeft,
+      timeLimit: this.level ? this.level.timeLimit : 60,
+    };
+  }
+
+  triggerJump() {
+    this.input.jumpBuffer = 0.12;
+  }
+
+  setState(newState) {
+    this.state = newState;
+  }
+
+  _spawnParticles(x, y, color, count = 10, speed = 130) {
+    for (let i = 0; i < count; i++) {
+      const a = Math.random() * Math.PI * 2;
+      const sp = (0.35 + Math.random() * 0.65) * speed;
+      this.particles.push({
+        x,
+        y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - 40,
+        r: 2 + Math.random() * 3,
+        color,
+        life: 0.4 + Math.random() * 0.35,
+        maxLife: 0.75,
+      });
+    }
+  }
+
+  _spawnText(x, y, text, color = '#fde68a') {
+    this.floatingTexts.push({ x, y, text, color, life: 0.9, maxLife: 0.9 });
+  }
+
+  update(dt) {
+    this.time += dt;
+
+    // Animate background dust always
+    for (const d of this.dust) {
+      d.y -= d.speed * dt;
+      if (d.y < -10) {
+        d.y = this.H + 10;
+        d.x = Math.random() * this.W;
+      }
+    }
+
+    if (this.shake > 0) this.shake = Math.max(0, this.shake - dt * 28);
+
+    // Update particles & texts
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const p = this.particles[i];
+      p.life -= dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vy += 260 * dt;
+      if (p.life <= 0) this.particles.splice(i, 1);
+    }
+
+    for (let i = this.floatingTexts.length - 1; i >= 0; i--) {
+      const t = this.floatingTexts[i];
+      t.life -= dt;
+      t.y -= 32 * dt;
+      if (t.life <= 0) this.floatingTexts.splice(i, 1);
+    }
+
+    if (this.state !== 'playing' || !this.level) return;
+
+    // Countdown timer
+    this.timeLeft -= dt;
+    if (this.timeLeft <= 0) {
+      this.timeLeft = 0;
+      this.sound.hurt();
+      this.state = 'lost';
+      if (this.callbacks.onGameOver) this.callbacks.onGameOver('The Vessel Ran Dry', 'Time expired! Move a little faster through this chamber.');
+      return;
+    }
+
+    // Update moving platforms
+    for (const mp of this.movingPlatforms) {
+      mp.prevX = mp.x;
+      mp.prevY = mp.y;
+      const t = (Math.sin(this.time * mp.speed) + 1) / 2;
+      mp.x = mp.ax + (mp.bx - mp.ax) * t;
+      mp.y = mp.ay + (mp.by - mp.ay) * t;
+      mp.dx = mp.x - mp.prevX;
+      mp.dy = mp.y - mp.prevY;
+    }
+
+    // Update crumbling platforms
+    for (const cp of this.crumblePlatforms) {
+      if (cp.state === 'shaking') {
+        cp.timer -= dt;
+        if (cp.timer <= 0) {
+          cp.state = 'gone';
+          cp.timer = 2.6;
+          this.sound.crumble();
+          this._spawnParticles(cp.x + cp.w / 2, cp.y + cp.h / 2, '#d4af5f', 10, 110);
+        }
+      } else if (cp.state === 'gone') {
+        cp.timer -= dt;
+        if (cp.timer <= 0) {
+          cp.state = 'solid';
+        }
+      }
+    }
+
+    const p = this.player;
+    if (p.invuln > 0) p.invuln -= dt;
+    if (this.input.jumpBuffer > 0) this.input.jumpBuffer -= dt;
+
+    // Horizontal movement
+    const dir = (this.input.right ? 1 : 0) - (this.input.left ? 1 : 0);
+    if (dir !== 0) {
+      p.vx = dir * this.MOVE_SPEED;
+      p.facing = dir;
+    } else {
+      p.vx *= 0.78;
+      if (Math.abs(p.vx) < 4) p.vx = 0;
+    }
+
+    // Coyote time & buffered jump
+    if (p.grounded) p.coyote = 0.11;
+    else p.coyote = Math.max(0, p.coyote - dt);
+
+    if (this.input.jumpBuffer > 0 && p.coyote > 0) {
+      p.vy = this.JUMP_VEL;
+      p.grounded = false;
+      p.coyote = 0;
+      this.input.jumpBuffer = 0;
+      p.scaleX = 0.78;
+      p.scaleY = 1.28;
+      this.sound.jump();
+      this._spawnParticles(p.x + p.w / 2, p.y + p.h, this.level.theme.accent, 6, 90);
+    }
+
+    // Gravity
+    p.vy = Math.min(820, p.vy + this.GRAVITY * dt);
+
+    // Move horizontally & collide
+    p.x += p.vx * dt;
+    if (p.x < 6) p.x = 6;
+    if (p.x + p.w > this.W - 6) p.x = this.W - 6 - p.w;
+
+    const solids = this._getAllSolids();
+    for (const s of solids) {
+      if (this._overlap(p, s)) {
+        if (p.vx > 0) p.x = s.x - p.w;
+        else if (p.vx < 0) p.x = s.x + s.w;
+        p.vx = 0;
+      }
+    }
+
+    // Move vertically & collide
+    const wasGrounded = p.grounded;
+    p.grounded = false;
+    p.y += p.vy * dt;
+
+    for (const s of solids) {
+      if (this._overlap(p, s)) {
+        if (p.vy >= 0) {
+          p.y = s.y - p.h;
+          if (!wasGrounded && p.vy > 220) {
+            p.scaleX = 1.26;
+            p.scaleY = 0.76;
+          }
+          p.vy = 0;
+          p.grounded = true;
+          // Carry player on moving platform
+          if (s.dx) p.x = Math.max(6, Math.min(this.W - 6 - p.w, p.x + s.dx));
+          if (s.dy && s.dy > 0) p.y += s.dy;
+          // Trigger crumbling platform
+          if (s._isCrumble && s.state === 'solid') {
+            s.state = 'shaking';
+            s.timer = 0.55;
+          }
+        } else if (p.vy < 0) {
+          p.y = s.y + s.h;
+          p.vy = 0;
+        }
+      }
+    }
+
+    // Smoothly restore squash-and-stretch
+    p.scaleX += (1 - p.scaleX) * Math.min(1, dt * 12);
+    p.scaleY += (1 - p.scaleY) * Math.min(1, dt * 12);
+
+    // Bounce pads
+    for (const pad of this.level.bouncePads) {
+      if (this._overlap(p, pad) && p.vy >= 0) {
+        p.vy = this.BOUNCE_VEL;
+        p.grounded = false;
+        p.scaleX = 0.72;
+        p.scaleY = 1.38;
+        this.shake = 4;
+        this.sound.bounce();
+        this._spawnParticles(pad.x + pad.w / 2, pad.y, '#7dd3fc', 12, 160);
+      }
+    }
+
+    // Fall into abyss
+    if (p.y > this.H + 40) {
+      this._onHazardHit('You Slipped Into the Abyss', 'Watch your footing and use the platforms to stay aloft.');
+      return;
+    }
+
+    // Shards collection
+    for (const sh of this.shards) {
+      if (sh.collected) continue;
+      const dist = Math.hypot((p.x + p.w / 2) - sh.x, (p.y + p.h / 2) - sh.y);
+      if (dist < 26) {
+        sh.collected = true;
+        this.collectedCount++;
+        this.sound.shard(this.collectedCount - 1);
+        this._spawnParticles(sh.x, sh.y, this.level.theme.gold, 12, 140);
+        this._spawnText(sh.x, sh.y - 12, '+1', '#fde047');
+        if (this.collectedCount >= this.totalShards && !this.portalUnlocked) {
+          this.portalUnlocked = true;
+          this.sound.portalOpen();
+          this._spawnParticles(this.level.goal.x, this.level.goal.y, this.level.theme.accent, 22, 190);
+          this._spawnText(this.level.goal.x, this.level.goal.y - 36, 'VESSEL OPEN!', this.level.theme.accent);
+        }
+      }
+    }
+
+    // Hazards: spinning gears
+    const px = p.x + p.w / 2;
+    const py = p.y + p.h / 2;
+    for (const g of this.level.gears) {
+      if (Math.hypot(px - g.x, py - g.y) < g.r + 11) {
+        this._onHazardHit('Caught in a Brass Gear', 'Time your jumps carefully around the spinning teeth.');
+        return;
+      }
+    }
+
+    // Hazards: steam vents
+    for (const v of this.level.steamVents) {
+      const cycle = (this.time + v.offset) % v.period;
+      const active = cycle < v.period * 0.42;
+      if (active) {
+        const rect = { x: v.x + 3, y: v.y - v.h, w: v.w - 6, h: v.h };
+        if (this._overlap(p, rect)) {
+          this._onHazardHit('Swept by Scalding Steam', 'Wait for the vent hiss to pause before crossing.');
+          return;
+        }
+      }
+    }
+
+    // Hazards: swinging pendulums
+    for (const pd of this.level.pendulums) {
+      const angle = Math.sin(this.time * pd.speed + pd.offset) * pd.maxAngle;
+      const bx = pd.pivotX + Math.sin(angle) * pd.length;
+      const by = pd.pivotY + Math.cos(angle) * pd.length;
+      if (Math.hypot(px - bx, py - by) < pd.bobR + 10) {
+        this._onHazardHit('Struck by a Pendulum', 'Slip underneath as the weight swings away.');
+        return;
+      }
+    }
+
+    // Goal vessel
+    const g = this.level.goal;
+    if (Math.hypot(px - g.x, py - g.y) < 34) {
+      if (this.portalUnlocked) {
+        this.state = 'won';
+        this.sound.win();
+        this._spawnParticles(g.x, g.y, this.level.theme.gold, 28, 220);
+        if (this.callbacks.onLevelComplete) {
+          this.callbacks.onLevelComplete({
+            levelIndex: this.levelIndex,
+            levelName: this.level.name,
+            timeLeft: Math.ceil(this.timeLeft),
+            collected: this.collectedCount,
+            totalShards: this.totalShards,
+            isLast: this.levelIndex >= window.CLEPSYDRA_LEVELS.length - 1,
+          });
+        }
+      } else {
+        // Gentle reminder
+        if (this.floatingTexts.length === 0) {
+          const left = this.totalShards - this.collectedCount;
+          this._spawnText(g.x, g.y - 34, `Need ${left} more`, '#fda4af');
+        }
+      }
+    }
+
+    if (this.callbacks.onHudUpdate) {
+      this.callbacks.onHudUpdate(this.getHudState());
+    }
+  }
+
+  _onHazardHit(title, sub) {
+    this.shake = 12;
+    this.sound.hurt();
+    this._spawnParticles(this.player.x + this.player.w / 2, this.player.y + this.player.h / 2, '#fb7185', 22, 180);
+    this.state = 'lost';
+    if (this.callbacks.onGameOver) this.callbacks.onGameOver(title, sub);
+  }
+
+  _getAllSolids() {
+    const list = [];
+    for (const s of this.level.platforms) list.push(s);
+    for (const mp of this.movingPlatforms) list.push(mp);
+    for (const cp of this.crumblePlatforms) {
+      if (cp.state !== 'gone') {
+        cp._isCrumble = true;
+        list.push(cp);
+      }
+    }
+    return list;
+  }
+
+  _overlap(a, b) {
+    return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  }
+
+  render() {
+    const ctx = this.ctx;
+    const theme = this.level ? this.level.theme : {
+      skyTop: '#0d2238',
+      skyBottom: '#163d52',
+      accent: '#5eead4',
+      gold: '#f0c96b',
+      platTop: '#3e5c6b',
+      platBody: '#1e3240',
+      platTrim: '#d4af5f',
+    };
+
+    ctx.save();
+    if (this.shake > 0) {
+      ctx.translate((Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake);
+    }
+
+    // Background gradient
+    const bg = ctx.createLinearGradient(0, 0, 0, this.H);
+    bg.addColorStop(0, theme.skyTop);
+    bg.addColorStop(1, theme.skyBottom);
+    ctx.fillStyle = bg;
+    ctx.fillRect(0, 0, this.W, this.H);
+
+    // Subtle decorative giant clockwork gears in background
+    this._drawBgGear(160, 140, 110, 12, this.time * 0.12, 'rgba(255,255,255,0.045)');
+    this._drawBgGear(780, 390, 145, 16, -this.time * 0.09, 'rgba(255,255,255,0.04)');
+    this._drawBgGear(480, 260, 82, 10, this.time * 0.16, 'rgba(240,201,107,0.04)');
+
+    // Floating dust motes
+    for (const d of this.dust) {
+      ctx.fillStyle = `rgba(240, 201, 107, ${d.alpha})`;
+      ctx.beginPath();
+      ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    if (this.level) {
+      this._drawSteamVents();
+      this._drawPlatforms(theme);
+      this._drawBouncePads();
+      this._drawGears();
+      this._drawPendulums();
+      this._drawGoal(theme);
+      this._drawShards(theme);
+      this._drawPlayer(theme);
+    }
+
+    // Particles
+    for (const pt of this.particles) {
+      ctx.globalAlpha = Math.max(0, pt.life / pt.maxLife);
+      ctx.fillStyle = pt.color;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+
+    // Floating texts
+    ctx.font = 'bold 15px "Segoe UI", system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    for (const ft of this.floatingTexts) {
+      ctx.globalAlpha = Math.max(0, ft.life / ft.maxLife);
+      ctx.fillStyle = ft.color;
+      ctx.fillText(ft.text, ft.x, ft.y);
+    }
+    ctx.globalAlpha = 1;
+
+    ctx.restore();
+  }
+
+  _drawBgGear(x, y, r, teeth, angle, color) {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(angle);
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    for (let i = 0; i < teeth * 2; i++) {
+      const a = (i / (teeth * 2)) * Math.PI * 2;
+      const rad = i % 2 === 0 ? r + 12 : r;
+      const px = Math.cos(a) * rad;
+      const py = Math.sin(a) * rad;
+      if (i === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fill();
+    ctx.globalCompositeOperation = 'source-over';
+    ctx.restore();
+  }
+
+  _drawPlatforms(theme) {
+    const ctx = this.ctx;
+
+    // Static platforms
+    for (const s of this.level.platforms) {
+      ctx.fillStyle = theme.platBody;
+      ctx.beginPath();
+      ctx.roundRect(s.x, s.y, s.w, s.h, 6);
+      ctx.fill();
+
+      ctx.fillStyle = theme.platTop;
+      ctx.beginPath();
+      ctx.roundRect(s.x, s.y, s.w, 8, [6, 6, 0, 0]);
+      ctx.fill();
+
+      ctx.strokeStyle = theme.platTrim;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(s.x + 1, s.y + 1, s.w - 2, s.h - 2);
+    }
+
+    // Moving brass platforms
+    for (const mp of this.movingPlatforms) {
+      // Guide rail line
+      ctx.strokeStyle = 'rgba(240, 201, 107, 0.18)';
+      ctx.setLineDash([4, 6]);
+      ctx.beginPath();
+      ctx.moveTo(mp.ax + mp.w / 2, mp.ay + mp.h / 2);
+      ctx.lineTo(mp.bx + mp.w / 2, mp.by + mp.h / 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      ctx.fillStyle = '#5c421f';
+      ctx.beginPath();
+      ctx.roundRect(mp.x, mp.y, mp.w, mp.h, 5);
+      ctx.fill();
+
+      ctx.fillStyle = '#eab308';
+      ctx.fillRect(mp.x + 4, mp.y + 2, mp.w - 8, 5);
+
+      ctx.strokeStyle = '#fde68a';
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(mp.x + 1, mp.y + 1, mp.w - 2, mp.h - 2);
+    }
+
+    // Crumbling sandstone tiles
+    for (const cp of this.crumblePlatforms) {
+      if (cp.state === 'gone') continue;
+      const jitter = cp.state === 'shaking' ? (Math.random() - 0.5) * 5 : 0;
+      ctx.fillStyle = cp.state === 'shaking' ? '#b45309' : '#9a6b43';
+      ctx.beginPath();
+      ctx.roundRect(cp.x + jitter, cp.y, cp.w, cp.h, 4);
+      ctx.fill();
+      ctx.strokeStyle = '#fde68a';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cp.x + jitter + cp.w * 0.3, cp.y);
+      ctx.lineTo(cp.x + jitter + cp.w * 0.45, cp.y + cp.h);
+      ctx.moveTo(cp.x + jitter + cp.w * 0.7, cp.y);
+      ctx.lineTo(cp.x + jitter + cp.w * 0.6, cp.y + cp.h);
+      ctx.stroke();
+    }
+  }
+
+  _drawBouncePads() {
+    const ctx = this.ctx;
+    for (const pad of this.level.bouncePads) {
+      const pulse = Math.sin(this.time * 6) * 2;
+      ctx.fillStyle = '#0284c7';
+      ctx.beginPath();
+      ctx.roundRect(pad.x, pad.y - pulse * 0.4, pad.w, pad.h, 6);
+      ctx.fill();
+      ctx.fillStyle = '#7dd3fc';
+      ctx.beginPath();
+      ctx.roundRect(pad.x + 6, pad.y - 2 - pulse * 0.5, pad.w - 12, 6, 3);
+      ctx.fill();
+    }
+  }
+
+  _drawSteamVents() {
+    const ctx = this.ctx;
+    for (const v of this.level.steamVents) {
+      const cycle = (this.time + v.offset) % v.period;
+      const active = cycle < v.period * 0.42;
+      const warning = !active && cycle > v.period * 0.78;
+
+      if (active) {
+        const g = ctx.createLinearGradient(0, v.y, 0, v.y - v.h);
+        g.addColorStop(0, 'rgba(248, 250, 252, 0.85)');
+        g.addColorStop(0.6, 'rgba(186, 230, 253, 0.55)');
+        g.addColorStop(1, 'rgba(186, 230, 253, 0.05)');
+        ctx.fillStyle = g;
+        ctx.fillRect(v.x, v.y - v.h, v.w, v.h);
+      } else if (warning) {
+        ctx.fillStyle = 'rgba(251, 146, 60, 0.35)';
+        ctx.fillRect(v.x + 4, v.y - 28, v.w - 8, 28);
+      }
+
+      // Vent nozzle
+      ctx.fillStyle = '#475569';
+      ctx.fillRect(v.x - 4, v.y - 6, v.w + 8, 10);
+      ctx.fillStyle = active ? '#fb7185' : warning ? '#fb923c' : '#94a3b8';
+      ctx.fillRect(v.x + 2, v.y - 4, v.w - 4, 4);
+    }
+  }
+
+  _drawGears() {
+    const ctx = this.ctx;
+    for (const g of this.level.gears) {
+      ctx.save();
+      ctx.translate(g.x, g.y);
+      ctx.rotate(this.time * g.speed);
+      ctx.fillStyle = '#d97706';
+      ctx.strokeStyle = '#fef3c7';
+      ctx.lineWidth = 1.5;
+      const teeth = 10;
+      ctx.beginPath();
+      for (let i = 0; i < teeth * 2; i++) {
+        const a = (i / (teeth * 2)) * Math.PI * 2;
+        const rad = i % 2 === 0 ? g.r + 6 : g.r - 3;
+        const px = Math.cos(a) * rad;
+        const py = Math.sin(a) * rad;
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#451a03';
+      ctx.beginPath();
+      ctx.arc(0, 0, g.r * 0.38, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  _drawPendulums() {
+    const ctx = this.ctx;
+    for (const pd of this.level.pendulums) {
+      const angle = Math.sin(this.time * pd.speed + pd.offset) * pd.maxAngle;
+      const bx = pd.pivotX + Math.sin(angle) * pd.length;
+      const by = pd.pivotY + Math.cos(angle) * pd.length;
+
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(pd.pivotX, pd.pivotY);
+      ctx.lineTo(bx, by);
+      ctx.stroke();
+
+      ctx.fillStyle = '#94a3b8';
+      ctx.beginPath();
+      ctx.arc(pd.pivotX, pd.pivotY, 6, 0, Math.PI * 2);
+      ctx.fill();
+
+      const grad = ctx.createRadialGradient(bx - 5, by - 5, 3, bx, by, pd.bobR);
+      grad.addColorStop(0, '#fde68a');
+      grad.addColorStop(0.55, '#b45309');
+      grad.addColorStop(1, '#451a03');
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(bx, by, pd.bobR, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  _drawShards(theme) {
+    const ctx = this.ctx;
+    for (const sh of this.shards) {
+      if (sh.collected) continue;
+      const by = sh.y + Math.sin(this.time * 4 + sh.bobOffset) * 5;
+
+      // Soft glow
+      const glow = ctx.createRadialGradient(sh.x, by, 2, sh.x, by, 22);
+      glow.addColorStop(0, 'rgba(253, 224, 71, 0.55)');
+      glow.addColorStop(1, 'rgba(253, 224, 71, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(sh.x, by, 22, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Golden droplet diamond
+      ctx.fillStyle = theme.gold;
+      ctx.beginPath();
+      ctx.moveTo(sh.x, by - 12);
+      ctx.lineTo(sh.x + 8, by);
+      ctx.lineTo(sh.x, by + 11);
+      ctx.lineTo(sh.x - 8, by);
+      ctx.closePath();
+      ctx.fill();
+    }
+  }
+
+  _drawGoal(theme) {
+    const ctx = this.ctx;
+    const g = this.level.goal;
+    const pulse = Math.sin(this.time * 5) * 4;
+
+    if (this.portalUnlocked) {
+      const aura = ctx.createRadialGradient(g.x, g.y, 4, g.x, g.y, 46 + pulse);
+      aura.addColorStop(0, 'rgba(94, 234, 212, 0.7)');
+      aura.addColorStop(1, 'rgba(94, 234, 212, 0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(g.x, g.y, 46 + pulse, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Ornate Clepsydra Vessel ring
+    ctx.strokeStyle = this.portalUnlocked ? theme.accent : '#64748b';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(g.x, g.y, 24, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.fillStyle = this.portalUnlocked ? 'rgba(94, 234, 212, 0.25)' : 'rgba(15, 23, 42, 0.65)';
+    ctx.beginPath();
+    ctx.arc(g.x, g.y, 20, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Inner symbol
+    ctx.fillStyle = this.portalUnlocked ? '#ffffff' : '#94a3b8';
+    ctx.font = 'bold 20px sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(this.portalUnlocked ? '⧗' : '🔒', g.x, g.y + 1);
+    ctx.textBaseline = 'alphabetic';
+  }
+
+  _drawPlayer(theme) {
+    const ctx = this.ctx;
+    const p = this.player;
+    const cx = p.x + p.w / 2;
+    const by = p.y + p.h;
+
+    ctx.save();
+    ctx.translate(cx, by);
+    ctx.scale(p.scaleX, p.scaleY);
+
+    // Aura
+    const aura = ctx.createRadialGradient(0, -p.h / 2, 4, 0, -p.h / 2, 30);
+    aura.addColorStop(0, 'rgba(94, 234, 212, 0.45)');
+    aura.addColorStop(1, 'rgba(94, 234, 212, 0)');
+    ctx.fillStyle = aura;
+    ctx.beginPath();
+    ctx.arc(0, -p.h / 2, 30, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Water spirit body
+    const bodyGrad = ctx.createLinearGradient(0, -p.h, 0, 0);
+    bodyGrad.addColorStop(0, '#e0f2fe');
+    bodyGrad.addColorStop(0.55, '#38bdf8');
+    bodyGrad.addColorStop(1, '#0284c7');
+    ctx.fillStyle = bodyGrad;
+    ctx.beginPath();
+    ctx.moveTo(0, -p.h - 2);
+    ctx.bezierCurveTo(p.w * 0.65, -p.h * 0.6, p.w * 0.6, -2, 0, 0);
+    ctx.bezierCurveTo(-p.w * 0.6, -2, -p.w * 0.65, -p.h * 0.6, 0, -p.h - 2);
+    ctx.fill();
+
+    // Expressive eyes
+    const eyeOffX = p.facing * 3.5;
+    ctx.fillStyle = '#0f172a';
+    ctx.beginPath();
+    ctx.arc(-4.5 + eyeOffX, -p.h * 0.36, 2.5, 0, Math.PI * 2);
+    ctx.arc(4.5 + eyeOffX, -p.h * 0.36, 2.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = '#ffffff';
+    ctx.beginPath();
+    ctx.arc(-5 + eyeOffX, -p.h * 0.39, 1, 0, Math.PI * 2);
+    ctx.arc(4 + eyeOffX, -p.h * 0.39, 1, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  }
+}
+
+window.GameEngine = GameEngine;

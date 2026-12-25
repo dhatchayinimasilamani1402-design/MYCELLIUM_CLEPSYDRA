@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Clepsydra — Clockwork Water Platformer</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div id="game-shell">
+    <!-- Top HUD -->
+    <header id="hud" class="hud hidden">
+      <div class="hud-group">
+        <div class="hud-pill">
+          <span class="hud-label">LEVEL</span>
+          <span id="hud-level" class="hud-value">1 / 5</span>
+        </div>
+        <div class="hud-pill">
+          <span class="hud-label">SHARDS</span>
+          <span id="hud-shards" class="hud-value">0 / 0</span>
+        </div>
+      </div>
+
+      <div class="hud-timer-wrap" title="Clepsydra Water Timer">
+        <div class="hud-timer-track">
+          <div id="hud-timer-fill" class="hud-timer-fill"></div>
+        </div>
+        <span id="hud-time" class="hud-time-text">60s</span>
+      </div>
+
+      <div class="hud-group">
+        <button id="btn-restart" class="icon-btn" title="Restart Level (R)" aria-label="Restart Level">↻</button>
+        <button id="btn-mute" class="icon-btn" title="Toggle Sound (M)" aria-label="Toggle Sound">🔊</button>
+        <button id="btn-menu" class="icon-btn" title="Level Select" aria-label="Level Select">☰</button>
+      </div>
+    </header>
+
+    <!-- Canvas Container -->
+    <main id="canvas-wrap">
+      <canvas id="game-canvas" width="960" height="540"></canvas>
+
+      <!-- Subtle floating level banner -->
+      <div id="level-banner" class="level-banner hidden">
+        <span id="banner-num" class="banner-num">LEVEL 1</span>
+        <span id="banner-title" class="banner-title">The Dawn Basin</span>
+      </div>
+
+      <!-- Title / Start Overlay -->
+      <section id="overlay-title" class="overlay">
+        <div class="card title-card">
+          <div class="emblem">⧗</div>
+          <h1 class="game-title">CLEPSYDRA</h1>
+          <p class="game-subtitle">Guide the water spirit through 5 antique clockwork chambers before the vessel runs dry.</p>
+          <div class="btn-row">
+            <button id="btn-play" class="btn btn-primary">Play Game</button>
+            <button id="btn-levels" class="btn btn-secondary">Select Level</button>
+          </div>
+          <div class="controls-hint">
+            <span><kbd>A</kbd><kbd>D</kbd> or <kbd>←</kbd><kbd>→</kbd> Move</span>
+            <span><kbd>W</kbd> / <kbd>↑</kbd> / <kbd>Space</kbd> Jump</span>
+            <span><kbd>R</kbd> Restart</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Level Select Overlay -->
+      <section id="overlay-levels" class="overlay hidden">
+        <div class="card levels-card">
+          <h2>Select Chamber</h2>
+          <div id="level-grid" class="level-grid"></div>
+          <button id="btn-back-title" class="btn btn-secondary">Back</button>
+        </div>
+      </section>
+
+      <!-- Level Complete Overlay -->
+      <section id="overlay-complete" class="overlay hidden">
+        <div class="card result-card">
+          <div class="result-badge success">✦</div>
+          <h2 id="complete-heading">Chamber Cleared!</h2>
+          <p id="complete-sub" class="result-sub"></p>
+          <div class="stats-row">
+            <div class="stat-box">
+              <span class="stat-label">TIME LEFT</span>
+              <span id="stat-time" class="stat-value">0s</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">SHARDS</span>
+              <span id="stat-shards" class="stat-value">0/0</span>
+            </div>
+          </div>
+          <div class="btn-row">
+            <button id="btn-replay-level" class="btn btn-secondary">Replay</button>
+            <button id="btn-next-level" class="btn btn-primary">Next Level</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Game Over Overlay -->
+      <section id="overlay-gameover" class="overlay hidden">
+        <div class="card result-card">
+          <div class="result-badge danger">!</div>
+          <h2 id="gameover-heading">The Vessel Ran Dry</h2>
+          <p id="gameover-sub" class="result-sub">Try again to conquer this chamber.</p>
+          <div class="btn-row">
+            <button id="btn-go-menu" class="btn btn-secondary">Levels</button>
+            <button id="btn-retry" class="btn btn-primary">Try Again</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Victory Overlay -->
+      <section id="overlay-victory" class="overlay hidden">
+        <div class="card result-card">
+          <div class="result-badge success">♛</div>
+          <h2>Grand Clepsydra Restored!</h2>
+          <p class="result-sub">You conquered all 5 clockwork chambers and kept the ancient water clock flowing.</p>
+          <div class="btn-row">
+            <button id="btn-vic-levels" class="btn btn-secondary">Select Level</button>
+            <button id="btn-play-again" class="btn btn-primary">Play Again</button>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Responsive Touch Controls (shown on touch devices / narrow screens) -->
+    <footer id="touch-controls" class="touch-controls hidden">
+      <div class="touch-left">
+        <button id="touch-left-btn" class="touch-btn" aria-label="Move Left">◀</button>
+        <button id="touch-right-btn" class="touch-btn" aria-label="Move Right">▶</button>
+      </div>
+      <div class="touch-right">
+        <button id="touch-jump-btn" class="touch-btn touch-jump" aria-label="Jump">▲</button>
+      </div>
+    </footer>
+  </div>
+
+  <script src="js/audio.js"></script>
+  <script src="js/levels.js"></script>
+  <script src="js/engine.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

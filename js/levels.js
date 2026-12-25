@@ -7,7 +7,7 @@ window.CLEPSYDRA_LEVELS = [
     id: 1,
     name: 'Fungal Introduction',
     subtitle: 'Follow the glowing path, gather shards, and open the vessel gate',
-    timeLimit: 75,
+    timeLimit: 85,
     theme: {
       skyTop: '#0d2238',
       skyBottom: '#163d52',
@@ -54,7 +54,7 @@ window.CLEPSYDRA_LEVELS = [
     id: 2,
     name: 'Split-Lane Challenge',
     subtitle: 'Branch across upper and lower lanes to master Red, Amber, and Cyan barriers',
-    timeLimit: 72,
+    timeLimit: 75,
     theme: {
       skyTop: '#241812',
       skyBottom: '#422818',
@@ -84,7 +84,7 @@ window.CLEPSYDRA_LEVELS = [
     ],
     crumblePlatforms: [],
     gears: [
-      { x: 545, y: 350, r: 22, speed: -2.3 },
+      { x: 545, y: 350, r: 22, speed: -2.0 },
     ],
     steamVents: [],
     pendulums: [],
@@ -94,8 +94,8 @@ window.CLEPSYDRA_LEVELS = [
     ],
     barriers: [
       { x: 285, y: 145, w: 14, h: 80, type: 'cyan', period: 5, offset: 0 },
-      { x: 640, y: 120, w: 14, h: 80, type: 'amber', period: 4, offset: 0 },
-      { x: 330, y: 340, w: 14, h: 80, type: 'red', period: 3.8, offset: 0.5 },
+      { x: 640, y: 120, w: 14, h: 80, type: 'amber', period: 4.4, offset: 0 },
+      { x: 330, y: 340, w: 14, h: 80, type: 'red', period: 4.2, offset: 0.5 },
     ],
     shards: [
       { x: 245, y: 182 },
@@ -115,7 +115,7 @@ window.CLEPSYDRA_LEVELS = [
     id: 3,
     name: 'Spore Maze',
     subtitle: 'Navigate branching fungal corridors, crumbling bridges, and steam vents',
-    timeLimit: 78,
+    timeLimit: 75,
     theme: {
       skyTop: '#0d261f',
       skyBottom: '#1c4536',
@@ -249,7 +249,7 @@ window.CLEPSYDRA_LEVELS = [
     id: 5,
     name: 'Mycelium Master',
     subtitle: 'Conquer every barrier, hazard, and staged gate in the final chamber',
-    timeLimit: 78,
+    timeLimit: 75,
     theme: {
       skyTop: '#240f1e',
       skyBottom: '#421a2c',

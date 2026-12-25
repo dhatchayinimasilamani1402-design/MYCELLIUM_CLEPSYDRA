@@ -20,7 +20,15 @@ class GameEngine {
     this.levelIndex = 0;
     this.level = null;
 
-    this.input = { left: false, right: false, jumpHeld: false, jumpBuffer: 0 };
+    this.input = {
+      left: false,
+      right: false,
+      jumpHeld: false,
+      jumpBuffer: 0,
+      mouseActive: false,
+      mouseX: 0,
+      mouseY: 0,
+    };
     this.time = 0;
     this.timeLeft = 60;
     this.shake = 0;
@@ -29,6 +37,7 @@ class GameEngine {
     this.totalShards = 0;
 
     this.player = null;
+    this.playerTrail = [];
     this.movingPlatforms = [];
     this.crumblePlatforms = [];
     this.shards = [];
@@ -126,6 +135,7 @@ class GameEngine {
     this.portalUnlocked = false;
     this.particles = [];
     this.floatingTexts = [];
+    this.playerTrail = [];
 
     this.player = {
       x: raw.spawn.x,
@@ -139,6 +149,8 @@ class GameEngine {
       facing: 1,
       scaleX: 1,
       scaleY: 1,
+      tilt: 0,
+      blinkTimer: 2.5,
       invuln: 0,
     };
 
@@ -291,14 +303,42 @@ class GameEngine {
     if (p.invuln > 0) p.invuln -= dt;
     if (this.input.jumpBuffer > 0) this.input.jumpBuffer -= dt;
 
-    // Horizontal movement
-    const dir = (this.input.right ? 1 : 0) - (this.input.left ? 1 : 0);
+    // Horizontal movement (keyboard + optional mouse steering)
+    let dir = (this.input.right ? 1 : 0) - (this.input.left ? 1 : 0);
+    if (dir === 0 && this.input.mouseActive) {
+      const diffX = this.input.mouseX - (p.x + p.w / 2);
+      if (Math.abs(diffX) > 14) {
+        dir = diffX > 0 ? 1 : -1;
+      }
+    }
     if (dir !== 0) {
       p.vx = dir * this.MOVE_SPEED;
       p.facing = dir;
     } else {
       p.vx *= 0.78;
       if (Math.abs(p.vx) < 4) p.vx = 0;
+    }
+
+    // Update subtle lean tilt & blinking
+    const targetTilt = (p.vx / this.MOVE_SPEED) * 0.16;
+    p.tilt += (targetTilt - p.tilt) * Math.min(1, dt * 12);
+    p.blinkTimer -= dt;
+    if (p.blinkTimer < -0.14) p.blinkTimer = 2.4 + Math.random() * 2.5;
+
+    // Motion trail when moving briskly or airborne
+    if (Math.abs(p.vx) > 90 || Math.abs(p.vy) > 160) {
+      this.playerTrail.push({
+        x: p.x + p.w / 2,
+        y: p.y + p.h / 2,
+        r: 7,
+        life: 0.22,
+        maxLife: 0.22,
+      });
+      if (this.playerTrail.length > 10) this.playerTrail.shift();
+    }
+    for (let i = this.playerTrail.length - 1; i >= 0; i--) {
+      this.playerTrail[i].life -= dt;
+      if (this.playerTrail[i].life <= 0) this.playerTrail.splice(i, 1);
     }
 
     // Coyote time & buffered jump
@@ -986,20 +1026,35 @@ class GameEngine {
   _drawPlayer(theme) {
     const ctx = this.ctx;
     const p = this.player;
+
+    // Draw glowing water droplet trail
+    for (const tr of this.playerTrail) {
+      const a = Math.max(0, tr.life / tr.maxLife);
+      ctx.save();
+      ctx.globalAlpha = a * 0.35;
+      ctx.fillStyle = '#38bdf8';
+      ctx.beginPath();
+      ctx.arc(tr.x, tr.y, tr.r * a + 2, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
     const cx = p.x + p.w / 2;
     const by = p.y + p.h;
+    const idleBob = p.grounded && Math.abs(p.vx) < 10 ? Math.sin(this.time * 4) * 1.5 : 0;
 
     ctx.save();
-    ctx.translate(cx, by);
+    ctx.translate(cx, by + idleBob);
+    ctx.rotate(p.tilt);
     ctx.scale(p.scaleX, p.scaleY);
 
     // Aura
-    const aura = ctx.createRadialGradient(0, -p.h / 2, 4, 0, -p.h / 2, 30);
-    aura.addColorStop(0, 'rgba(94, 234, 212, 0.45)');
+    const aura = ctx.createRadialGradient(0, -p.h / 2, 4, 0, -p.h / 2, 32);
+    aura.addColorStop(0, this.portalUnlocked ? 'rgba(253, 224, 71, 0.48)' : 'rgba(94, 234, 212, 0.45)');
     aura.addColorStop(1, 'rgba(94, 234, 212, 0)');
     ctx.fillStyle = aura;
     ctx.beginPath();
-    ctx.arc(0, -p.h / 2, 30, 0, Math.PI * 2);
+    ctx.arc(0, -p.h / 2, 32, 0, Math.PI * 2);
     ctx.fill();
 
     // Water spirit body
@@ -1014,19 +1069,44 @@ class GameEngine {
     ctx.bezierCurveTo(-p.w * 0.6, -2, -p.w * 0.65, -p.h * 0.6, 0, -p.h - 2);
     ctx.fill();
 
-    // Expressive eyes
-    const eyeOffX = p.facing * 3.5;
-    ctx.fillStyle = '#0f172a';
+    // Specular highlight
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.45)';
     ctx.beginPath();
-    ctx.arc(-4.5 + eyeOffX, -p.h * 0.36, 2.5, 0, Math.PI * 2);
-    ctx.arc(4.5 + eyeOffX, -p.h * 0.36, 2.5, 0, Math.PI * 2);
+    ctx.ellipse(-5, -p.h * 0.56, 3, 6, -0.35, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(-5 + eyeOffX, -p.h * 0.39, 1, 0, Math.PI * 2);
-    ctx.arc(4 + eyeOffX, -p.h * 0.39, 1, 0, Math.PI * 2);
-    ctx.fill();
+    // Orbiting golden droplets when vessel is unlocked
+    if (this.portalUnlocked) {
+      for (let i = 0; i < 2; i++) {
+        const ang = this.time * 4 + i * Math.PI;
+        const ox = Math.cos(ang) * 20;
+        const oy = -p.h * 0.55 + Math.sin(ang) * 7;
+        ctx.fillStyle = '#fde047';
+        ctx.beginPath();
+        ctx.arc(ox, oy, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Expressive blinking eyes
+    const eyeOffX = p.facing * 3.5;
+    const isBlinking = p.blinkTimer < 0;
+    ctx.fillStyle = '#0f172a';
+    if (isBlinking) {
+      ctx.fillRect(-7 + eyeOffX, -p.h * 0.36, 5, 1.8);
+      ctx.fillRect(2 + eyeOffX, -p.h * 0.36, 5, 1.8);
+    } else {
+      ctx.beginPath();
+      ctx.arc(-4.5 + eyeOffX, -p.h * 0.36, 2.5, 0, Math.PI * 2);
+      ctx.arc(4.5 + eyeOffX, -p.h * 0.36, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(-5 + eyeOffX, -p.h * 0.39, 1, 0, Math.PI * 2);
+      ctx.arc(4 + eyeOffX, -p.h * 0.39, 1, 0, Math.PI * 2);
+      ctx.fill();
+    }
 
     ctx.restore();
   }

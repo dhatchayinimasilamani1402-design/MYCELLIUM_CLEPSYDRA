@@ -197,6 +197,41 @@
     }
   });
 
+  // Mouse input on canvas (hold left button to steer, click above player or right-click to jump)
+  function getCanvasPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: ((e.clientX - rect.left) / rect.width) * engine.W,
+      y: ((e.clientY - rect.top) / rect.height) * engine.H,
+    };
+  }
+
+  canvas.addEventListener('contextmenu', (e) => e.preventDefault());
+  canvas.addEventListener('mousedown', (e) => {
+    if (engine.state !== 'playing') return;
+    sound.unlock();
+    const pos = getCanvasPos(e);
+    if (e.button === 2) {
+      engine.triggerJump();
+      return;
+    }
+    engine.input.mouseActive = true;
+    engine.input.mouseX = pos.x;
+    engine.input.mouseY = pos.y;
+    if (engine.player && pos.y < engine.player.y - 12) {
+      engine.triggerJump();
+    }
+  });
+  window.addEventListener('mousemove', (e) => {
+    if (!engine.input.mouseActive) return;
+    const pos = getCanvasPos(e);
+    engine.input.mouseX = pos.x;
+    engine.input.mouseY = pos.y;
+  });
+  window.addEventListener('mouseup', () => {
+    engine.input.mouseActive = false;
+  });
+
   // Touch controls
   function bindTouch(id, onStart, onEnd) {
     const el = document.getElementById(id);

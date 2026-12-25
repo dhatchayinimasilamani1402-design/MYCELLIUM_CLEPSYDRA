@@ -42,6 +42,7 @@ class GameEngine {
     this.playerTrail = [];
     this.movingPlatforms = [];
     this.crumblePlatforms = [];
+    this.gates = [];
     this.shards = [];
     this.particles = [];
     this.floatingTexts = [];
@@ -171,6 +172,12 @@ class GameEngine {
       timer: 0,
     }));
 
+    this.gates = (raw.gates || []).map((gt) => ({
+      ...gt,
+      openProgress: 0, // 0 = closed, 1 = fully open
+      isOpen: false,
+    }));
+
     this.shards = raw.shards.map((s) => ({
       ...s,
       collected: false,
@@ -286,6 +293,20 @@ class GameEngine {
       mp.y = mp.ay + (mp.by - mp.ay) * t;
       mp.dx = mp.x - mp.prevX;
       mp.dy = mp.y - mp.prevY;
+    }
+
+    // Update interactive water-level gates
+    for (const gt of this.gates) {
+      const shouldOpen = this.targetVesselFill >= gt.openAt - 0.001;
+      if (shouldOpen && !gt.isOpen) {
+        gt.isOpen = true;
+        this._spawnParticles(gt.x + gt.w / 2, gt.y + gt.h / 2, this.level.theme.accent, 14, 130);
+        this._spawnText(gt.x + gt.w / 2, gt.y - 12, 'GATE OPEN', this.level.theme.accent);
+      } else if (!shouldOpen && gt.isOpen) {
+        gt.isOpen = false;
+      }
+      const target = gt.isOpen ? 1 : 0;
+      gt.openProgress += (target - gt.openProgress) * Math.min(1, dt * 4.5);
     }
 
     // Update crumbling platforms
@@ -536,6 +557,16 @@ class GameEngine {
         list.push(cp);
       }
     }
+    for (const gt of this.gates) {
+      if (gt.openProgress < 0.75) {
+        list.push({
+          x: gt.x,
+          y: gt.y - gt.openProgress * (gt.h + 8),
+          w: gt.w,
+          h: gt.h,
+        });
+      }
+    }
     return list;
   }
 
@@ -602,6 +633,7 @@ class GameEngine {
       this._drawBouncePads();
       this._drawGears();
       this._drawPendulums();
+      this._drawGates(theme);
       this._drawGoal(theme);
       this._drawShards(theme);
       this._drawPlayer(theme);
@@ -1045,6 +1077,57 @@ class GameEngine {
       ctx.stroke();
     }
     ctx.restore();
+  }
+
+  _drawGates(theme) {
+    const ctx = this.ctx;
+    for (const gt of this.gates) {
+      const slideY = gt.y - gt.openProgress * (gt.h + 8);
+      const ratio = Math.max(0, Math.min(1, this.vesselFill / Math.max(0.01, gt.openAt)));
+      const ready = gt.isOpen;
+
+      ctx.save();
+      // Faint guide rail slot
+      ctx.strokeStyle = 'rgba(148, 163, 184, 0.22)';
+      ctx.lineWidth = 2;
+      ctx.setLineDash([4, 4]);
+      ctx.strokeRect(gt.x + 2, gt.y, gt.w - 4, gt.h);
+      ctx.setLineDash([]);
+
+      // Sliding stone-and-brass gate door
+      ctx.fillStyle = ready ? '#0f766e' : '#334155';
+      ctx.beginPath();
+      ctx.roundRect(gt.x, slideY, gt.w, gt.h, 4);
+      ctx.fill();
+
+      // Internal glowing water gauge showing progress toward gate threshold
+      if (ratio > 0.02) {
+        const fillH = ratio * (gt.h - 8);
+        ctx.fillStyle = ready ? theme.accent : '#38bdf8';
+        ctx.globalAlpha = 0.85;
+        ctx.fillRect(gt.x + 4, slideY + gt.h - 4 - fillH, gt.w - 8, fillH);
+        ctx.globalAlpha = 1;
+      }
+
+      // Brass trim border
+      ctx.strokeStyle = ready ? theme.accent : '#d4af5f';
+      ctx.lineWidth = 1.8;
+      ctx.strokeRect(gt.x, slideY, gt.w, gt.h);
+
+      // Clear status indicator beacon above the gate
+      const bx = gt.x + gt.w / 2;
+      const by = gt.y - 12;
+      ctx.fillStyle = ready ? theme.accent : '#fb7185';
+      ctx.beginPath();
+      ctx.arc(bx, by, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = ready ? '#5eead4' : '#fde68a';
+      ctx.font = 'bold 10px "Segoe UI", system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText(ready ? 'OPEN' : `${Math.round(gt.openAt * 100)}%`, bx, by - 9);
+      ctx.restore();
+    }
   }
 
   _drawGoal(theme) {

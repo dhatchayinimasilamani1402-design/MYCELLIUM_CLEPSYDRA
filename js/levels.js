@@ -34,6 +34,9 @@ window.CLEPSYDRA_LEVELS = [
     steamVents: [],
     pendulums: [],
     bouncePads: [],
+    gates: [
+      { x: 822, y: 120, w: 14, h: 90, openAt: 1.0 },
+    ],
     shards: [
       { x: 365, y: 358 },
       { x: 155, y: 248 },
@@ -80,6 +83,9 @@ window.CLEPSYDRA_LEVELS = [
     steamVents: [],
     pendulums: [],
     bouncePads: [],
+    gates: [
+      { x: 830, y: 82, w: 14, h: 90, openAt: 1.0 },
+    ],
     shards: [
       { x: 295, y: 390 },
       { x: 465, y: 375 },
@@ -133,6 +139,9 @@ window.CLEPSYDRA_LEVELS = [
     ],
     pendulums: [],
     bouncePads: [],
+    gates: [
+      { x: 832, y: 102, w: 14, h: 90, openAt: 1.0 },
+    ],
     shards: [
       { x: 230, y: 405 },
       { x: 450, y: 392 },
@@ -183,6 +192,9 @@ window.CLEPSYDRA_LEVELS = [
     bouncePads: [
       { x: 268, y: 458, w: 64, h: 12 },
       { x: 663, y: 358, w: 64, h: 12 },
+    ],
+    gates: [
+      { x: 832, y: 60, w: 14, h: 90, openAt: 1.0 },
     ],
     shards: [
       { x: 300, y: 330 },
@@ -242,6 +254,9 @@ window.CLEPSYDRA_LEVELS = [
     ],
     bouncePads: [
       { x: 788, y: 418, w: 62, h: 12 },
+    ],
+    gates: [
+      { x: 838, y: 54, w: 14, h: 90, openAt: 1.0 },
     ],
     shards: [
       { x: 200, y: 418 },

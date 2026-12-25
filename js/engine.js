@@ -474,9 +474,14 @@ class GameEngine {
       }
     }
 
+    // Forgiving inner hurtbox & center for fair, accurate collision checks
+    const px = p.x + p.w / 2;
+    const py = p.y + p.h / 2;
+    const hb = this._getPlayerHurtbox();
+
     // Hazards: red / amber / cyan barriers
     for (const b of (this.level.barriers || [])) {
-      if (!this._overlap(p, b)) continue;
+      if (!this._overlap(hb, b)) continue;
       if (b.type === 'red') {
         const cycle = (this.time + b.offset) % b.period;
         const active = cycle < b.period * 0.45;
@@ -488,14 +493,12 @@ class GameEngine {
         const cycle = (this.time + b.offset) % b.period;
         const active = cycle < b.period * 0.65;
         if (active) {
-          // Safe to cross, but slows movement dramatically
           p.vx *= 0.45;
           if (Math.random() < 0.25) {
             this._spawnParticles(px, py, '#fbbf24', 1, 55);
           }
         }
       } else if (b.type === 'cyan') {
-        // Always safe: gentle water-flow boost
         p.vx *= 1.12;
         if (p.vy > -180 && !p.grounded) {
           p.vy -= 14;
@@ -506,35 +509,45 @@ class GameEngine {
       }
     }
 
-    // Hazards: spinning gears
-    const px = p.x + p.w / 2;
-    const py = p.y + p.h / 2;
+    // Immediate feedback when bumping into a closed water-level gate
+    for (const gt of this.gates) {
+      if (gt.openProgress < 0.75) {
+        const gRect = { x: gt.x - 4, y: gt.y, w: gt.w + 8, h: gt.h };
+        if (this._overlap(p, gRect) && this.floatingTexts.length === 0) {
+          const pct = Math.round(gt.openAt * 100);
+          this._spawnParticles(gt.x, py, '#fde68a', 4, 80);
+          this._spawnText(gt.x + gt.w / 2, gt.y - 22, `Need ${pct}% Water`, '#fde68a');
+        }
+      }
+    }
+
+    // Hazards: spinning gears (forgiving inner radius)
     for (const g of this.level.gears) {
-      if (Math.hypot(px - g.x, py - g.y) < g.r + 11) {
+      if (Math.hypot(px - g.x, py - g.y) < g.r + 6) {
         this._onHazardHit('Caught in a Brass Gear', 'Time your jumps carefully around the spinning teeth.');
         return;
       }
     }
 
-    // Hazards: steam vents
+    // Hazards: steam vents (forgiving inner hurtbox)
     for (const v of this.level.steamVents) {
       const cycle = (this.time + v.offset) % v.period;
       const active = cycle < v.period * 0.42;
       if (active) {
-        const rect = { x: v.x + 3, y: v.y - v.h, w: v.w - 6, h: v.h };
-        if (this._overlap(p, rect)) {
+        const rect = { x: v.x + 5, y: v.y - v.h + 6, w: v.w - 10, h: v.h - 6 };
+        if (this._overlap(hb, rect)) {
           this._onHazardHit('Swept by Scalding Steam', 'Wait for the vent hiss to pause before crossing.');
           return;
         }
       }
     }
 
-    // Hazards: swinging pendulums
+    // Hazards: swinging pendulums (forgiving inner radius)
     for (const pd of this.level.pendulums) {
       const angle = Math.sin(this.time * pd.speed + pd.offset) * pd.maxAngle;
       const bx = pd.pivotX + Math.sin(angle) * pd.length;
       const by = pd.pivotY + Math.cos(angle) * pd.length;
-      if (Math.hypot(px - bx, py - by) < pd.bobR + 10) {
+      if (Math.hypot(px - bx, py - by) < pd.bobR + 5) {
         this._onHazardHit('Struck by a Pendulum', 'Slip underneath as the weight swings away.');
         return;
       }
@@ -600,6 +613,18 @@ class GameEngine {
       }
     }
     return list;
+  }
+
+  _getPlayerHurtbox() {
+    const p = this.player;
+    const insetX = 4;
+    const insetY = 4;
+    return {
+      x: p.x + insetX,
+      y: p.y + insetY,
+      w: p.w - insetX * 2,
+      h: p.h - insetY * 2,
+    };
   }
 
   _overlap(a, b) {

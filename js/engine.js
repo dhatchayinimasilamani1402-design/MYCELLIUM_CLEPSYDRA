@@ -196,11 +196,16 @@ class GameEngine {
   }
 
   getHudState() {
+    let status = 'FLOWING';
+    if (this.portalUnlocked) status = 'OPEN!';
+    else if (this.player && this.player.statusText) status = this.player.statusText;
     return {
       levelNum: this.levelIndex + 1,
       totalLevels: window.CLEPSYDRA_LEVELS.length,
       collected: this.collectedCount,
       totalShards: this.totalShards,
+      vesselPct: Math.round(this.vesselFill * 100),
+      status,
       timeLeft: this.timeLeft,
       timeLimit: this.level ? this.level.timeLimit : 60,
     };
@@ -478,6 +483,7 @@ class GameEngine {
     const px = p.x + p.w / 2;
     const py = p.y + p.h / 2;
     const hb = this._getPlayerHurtbox();
+    p.statusText = this.portalUnlocked ? 'OPEN!' : 'FLOWING';
 
     // Hazards: red / amber / cyan barriers
     for (const b of (this.level.barriers || [])) {
@@ -493,12 +499,14 @@ class GameEngine {
         const cycle = (this.time + b.offset) % b.period;
         const active = cycle < b.period * 0.65;
         if (active) {
+          p.statusText = 'SLOWED';
           p.vx *= 0.45;
           if (Math.random() < 0.25) {
             this._spawnParticles(px, py, '#fbbf24', 1, 55);
           }
         }
       } else if (b.type === 'cyan') {
+        p.statusText = 'BOOSTED';
         p.vx *= 1.12;
         if (p.vy > -180 && !p.grounded) {
           p.vy -= 14;

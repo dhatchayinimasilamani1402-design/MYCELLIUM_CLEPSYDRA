@@ -7,7 +7,9 @@
   const canvas = document.getElementById('game-canvas');
   const hud = document.getElementById('hud');
   const hudLevel = document.getElementById('hud-level');
+  const hudVessel = document.getElementById('hud-vessel');
   const hudShards = document.getElementById('hud-shards');
+  const hudStatus = document.getElementById('hud-status');
   const hudTimerFill = document.getElementById('hud-timer-fill');
   const hudTime = document.getElementById('hud-time');
 
@@ -83,7 +85,13 @@
 
   function updateHud(info) {
     hudLevel.textContent = `${info.levelNum} / ${info.totalLevels}`;
+    if (hudVessel) {
+      hudVessel.textContent = info.vesselPct >= 100 ? 'OPEN!' : `${info.vesselPct}% / 100%`;
+    }
     hudShards.textContent = `${info.collected} / ${info.totalShards}`;
+    if (hudStatus) {
+      hudStatus.textContent = info.status || 'FLOWING';
+    }
     const pct = Math.max(0, Math.min(100, (info.timeLeft / info.timeLimit) * 100));
     hudTimerFill.style.width = `${pct}%`;
     hudTimerFill.classList.toggle('low', pct < 25);

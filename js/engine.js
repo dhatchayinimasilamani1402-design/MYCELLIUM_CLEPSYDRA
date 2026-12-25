@@ -34,7 +34,8 @@ class GameEngine {
     this.shards = [];
     this.particles = [];
     this.floatingTexts = [];
-    this.dust = this._createDust(32);
+    this.dust = this._createDust(42);
+    this.decor = this._createFungalDecor();
 
     this.rafId = null;
     this.lastFrame = 0;
@@ -46,12 +47,60 @@ class GameEngine {
       arr.push({
         x: Math.random() * this.W,
         y: Math.random() * this.H,
-        r: 1 + Math.random() * 2,
-        speed: 8 + Math.random() * 14,
-        alpha: 0.15 + Math.random() * 0.35,
+        r: 1.2 + Math.random() * 2.6,
+        speed: 8 + Math.random() * 18,
+        drift: Math.random() * Math.PI * 2,
+        alpha: 0.2 + Math.random() * 0.45,
       });
     }
     return arr;
+  }
+
+  _createFungalDecor() {
+    // Stalactites hanging from the cavern ceiling
+    const stalactites = [];
+    for (let x = 20; x < this.W; x += 52) {
+      stalactites.push({
+        x: x + (Math.random() - 0.5) * 20,
+        w: 22 + Math.random() * 34,
+        h: 28 + Math.random() * 68,
+      });
+    }
+
+    // Branching hyphae mycelium strands
+    const hyphae = [];
+    for (let i = 0; i < 16; i++) {
+      const startX = (i / 15) * this.W;
+      const startY = i % 2 === 0 ? 0 : this.H - 18;
+      const dir = i % 2 === 0 ? 1 : -1;
+      const segs = [];
+      let cx = startX;
+      let cy = startY;
+      for (let s = 0; s < 5; s++) {
+        const nx = cx + (Math.random() - 0.5) * 90;
+        const ny = cy + dir * (35 + Math.random() * 55);
+        segs.push({ x1: cx, y1: cy, x2: nx, y2: ny });
+        cx = nx;
+        cy = ny;
+      }
+      hyphae.push(segs);
+    }
+
+    // Background glowing mushroom clusters
+    const mushrooms = [];
+    const positions = [55, 130, 210, 310, 420, 520, 635, 740, 845, 915];
+    for (const mx of positions) {
+      mushrooms.push({
+        x: mx + (Math.random() - 0.5) * 18,
+        y: this.H - 16,
+        stemH: 38 + Math.random() * 78,
+        capR: 16 + Math.random() * 24,
+        lean: (Math.random() - 0.5) * 18,
+        phase: Math.random() * Math.PI * 2,
+      });
+    }
+
+    return { stalactites, hyphae, mushrooms };
   }
 
   startLoop() {
@@ -166,13 +215,16 @@ class GameEngine {
   update(dt) {
     this.time += dt;
 
-    // Animate background dust always
+    // Animate bioluminescent spores
     for (const d of this.dust) {
       d.y -= d.speed * dt;
+      d.x += Math.sin(this.time * 1.4 + d.drift) * 10 * dt;
       if (d.y < -10) {
         d.y = this.H + 10;
         d.x = Math.random() * this.W;
       }
+      if (d.x < -10) d.x = this.W + 10;
+      if (d.x > this.W + 10) d.x = -10;
     }
 
     if (this.shake > 0) this.shake = Math.max(0, this.shake - dt * 28);
@@ -460,25 +512,40 @@ class GameEngine {
       ctx.translate((Math.random() - 0.5) * this.shake, (Math.random() - 0.5) * this.shake);
     }
 
-    // Background gradient
+    // Background gradient (deep subterranean cavern)
     const bg = ctx.createLinearGradient(0, 0, 0, this.H);
     bg.addColorStop(0, theme.skyTop);
-    bg.addColorStop(1, theme.skyBottom);
+    bg.addColorStop(0.75, theme.skyBottom);
+    bg.addColorStop(1, '#07131e');
     ctx.fillStyle = bg;
     ctx.fillRect(0, 0, this.W, this.H);
 
-    // Subtle decorative giant clockwork gears in background
-    this._drawBgGear(160, 140, 110, 12, this.time * 0.12, 'rgba(255,255,255,0.045)');
-    this._drawBgGear(780, 390, 145, 16, -this.time * 0.09, 'rgba(255,255,255,0.04)');
-    this._drawBgGear(480, 260, 82, 10, this.time * 0.16, 'rgba(240,201,107,0.04)');
+    // Subtle atmospheric light shafts
+    this._drawCavernAtmosphere(theme);
 
-    // Floating dust motes
+    // Branching hyphae mycelium network
+    this._drawHyphaeNetwork(theme);
+
+    // Giant faint background gears blended into the cavern wall
+    this._drawBgGear(160, 140, 110, 12, this.time * 0.12, 'rgba(255,255,255,0.035)');
+    this._drawBgGear(780, 390, 145, 16, -this.time * 0.09, 'rgba(255,255,255,0.03)');
+
+    // Cavern ceiling stalactites
+    this._drawStalactites();
+
+    // Background glowing mushrooms
+    this._drawGlowingMushrooms(theme);
+
+    // Bioluminescent spores
     for (const d of this.dust) {
-      ctx.fillStyle = `rgba(240, 201, 107, ${d.alpha})`;
+      const pulse = 0.65 + 0.35 * Math.sin(this.time * 2.5 + d.drift);
+      ctx.globalAlpha = d.alpha * pulse;
+      ctx.fillStyle = d.drift > 3.1 ? theme.accent : theme.gold;
       ctx.beginPath();
       ctx.arc(d.x, d.y, d.r, 0, Math.PI * 2);
       ctx.fill();
     }
+    ctx.globalAlpha = 1;
 
     if (this.level) {
       this._drawSteamVents();
@@ -490,6 +557,9 @@ class GameEngine {
       this._drawShards(theme);
       this._drawPlayer(theme);
     }
+
+    // Underground shimmering water channel at cavern floor
+    this._drawWaterChannel(theme);
 
     // Particles
     for (const pt of this.particles) {
@@ -511,6 +581,155 @@ class GameEngine {
     }
     ctx.globalAlpha = 1;
 
+    ctx.restore();
+  }
+
+  _drawCavernAtmosphere(theme) {
+    const ctx = this.ctx;
+    ctx.save();
+    for (let i = 0; i < 3; i++) {
+      const rx = 180 + i * 300;
+      const g = ctx.createLinearGradient(rx, 0, rx + 80, this.H);
+      g.addColorStop(0, 'rgba(255, 255, 255, 0.045)');
+      g.addColorStop(0.6, 'rgba(94, 234, 212, 0.025)');
+      g.addColorStop(1, 'rgba(0, 0, 0, 0)');
+      ctx.fillStyle = g;
+      ctx.beginPath();
+      ctx.moveTo(rx - 40, 0);
+      ctx.lineTo(rx + 60, 0);
+      ctx.lineTo(rx + 150, this.H);
+      ctx.lineTo(rx - 10, this.H);
+      ctx.closePath();
+      ctx.fill();
+    }
+    // Soft ambient haze near the cavern floor
+    const mist = ctx.createLinearGradient(0, this.H - 120, 0, this.H);
+    mist.addColorStop(0, 'rgba(0, 0, 0, 0)');
+    mist.addColorStop(1, 'rgba(94, 234, 212, 0.12)');
+    ctx.fillStyle = mist;
+    ctx.fillRect(0, this.H - 120, this.W, 120);
+    ctx.restore();
+  }
+
+  _drawHyphaeNetwork(theme) {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.strokeStyle = theme.accent;
+    ctx.lineCap = 'round';
+    ctx.globalAlpha = 0.14;
+    for (const strand of this.decor.hyphae) {
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      for (let i = 0; i < strand.length; i++) {
+        const s = strand[i];
+        if (i === 0) ctx.moveTo(s.x1, s.y1);
+        ctx.quadraticCurveTo(
+          (s.x1 + s.x2) / 2 + Math.sin(this.time * 0.6 + i) * 6,
+          (s.y1 + s.y2) / 2,
+          s.x2,
+          s.y2
+        );
+      }
+      ctx.stroke();
+
+      // Tiny glowing hyphae nodes
+      ctx.fillStyle = theme.accent;
+      for (const s of strand) {
+        ctx.beginPath();
+        ctx.arc(s.x2, s.y2, 2.1, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    ctx.restore();
+  }
+
+  _drawStalactites() {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.fillStyle = 'rgba(7, 11, 22, 0.65)';
+    for (const st of this.decor.stalactites) {
+      ctx.beginPath();
+      ctx.moveTo(st.x - st.w / 2, 0);
+      ctx.lineTo(st.x + st.w / 2, 0);
+      ctx.lineTo(st.x, st.h);
+      ctx.closePath();
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  _drawGlowingMushrooms(theme) {
+    const ctx = this.ctx;
+    ctx.save();
+    for (const m of this.decor.mushrooms) {
+      const sway = Math.sin(this.time * 1.1 + m.phase) * 3;
+      const topX = m.x + m.lean + sway;
+      const topY = m.y - m.stemH;
+      const pulse = 0.78 + 0.22 * Math.sin(this.time * 2.2 + m.phase);
+
+      // Stem
+      ctx.strokeStyle = 'rgba(203, 213, 225, 0.28)';
+      ctx.lineWidth = Math.max(4, m.capR * 0.24);
+      ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(m.x, m.y);
+      ctx.quadraticCurveTo(m.x + m.lean * 0.3, m.y - m.stemH * 0.5, topX, topY);
+      ctx.stroke();
+
+      // Soft bioluminescent aura
+      const aura = ctx.createRadialGradient(topX, topY, 2, topX, topY, m.capR * 2.2);
+      aura.addColorStop(0, `rgba(94, 234, 212, ${0.22 * pulse})`);
+      aura.addColorStop(1, 'rgba(94, 234, 212, 0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(topX, topY, m.capR * 2.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Mushroom cap
+      ctx.globalAlpha = 0.52 * pulse + 0.18;
+      ctx.fillStyle = m.phase > 3.1 ? theme.gold : theme.accent;
+      ctx.beginPath();
+      ctx.arc(topX, topY + 2, m.capR, Math.PI, 0, false);
+      ctx.quadraticCurveTo(topX, topY + 8, topX - m.capR, topY + 2);
+      ctx.closePath();
+      ctx.fill();
+      ctx.globalAlpha = 1;
+    }
+    ctx.restore();
+  }
+
+  _drawWaterChannel(theme) {
+    const ctx = this.ctx;
+    const baseY = this.H - 18;
+    ctx.save();
+
+    const waterGrad = ctx.createLinearGradient(0, baseY - 6, 0, this.H);
+    waterGrad.addColorStop(0, 'rgba(56, 189, 248, 0.52)');
+    waterGrad.addColorStop(0.5, 'rgba(14, 116, 144, 0.72)');
+    waterGrad.addColorStop(1, 'rgba(6, 40, 61, 0.92)');
+    ctx.fillStyle = waterGrad;
+
+    ctx.beginPath();
+    ctx.moveTo(0, this.H);
+    for (let x = 0; x <= this.W; x += 24) {
+      const wave = Math.sin(x * 0.025 + this.time * 2.6) * 3.5;
+      ctx.lineTo(x, baseY + wave);
+    }
+    ctx.lineTo(this.W, this.H);
+    ctx.closePath();
+    ctx.fill();
+
+    // Shimmering surface highlight
+    ctx.strokeStyle = theme.accent;
+    ctx.globalAlpha = 0.55;
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let x = 0; x <= this.W; x += 24) {
+      const wave = Math.sin(x * 0.025 + this.time * 2.6) * 3.5;
+      if (x === 0) ctx.moveTo(x, baseY + wave);
+      else ctx.lineTo(x, baseY + wave);
+    }
+    ctx.stroke();
     ctx.restore();
   }
 

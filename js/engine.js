@@ -686,6 +686,7 @@ class GameEngine {
     if (this.level) {
       this._drawSteamVents();
       this._drawPlatforms(theme);
+      this._drawHints(theme);
       this._drawActiveHyphaeChannels(theme);
       this._drawBouncePads();
       this._drawGears();
@@ -1084,6 +1085,32 @@ class GameEngine {
       ctx.closePath();
       ctx.fill();
     }
+  }
+
+  _drawHints(theme) {
+    const hints = this.level && this.level.hints;
+    if (!hints || hints.length === 0) return;
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.font = 'bold 12px "Segoe UI", system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    for (const h of hints) {
+      const bob = Math.sin(this.time * 2.2 + h.x * 0.02) * 2.5;
+      const w = ctx.measureText(h.text).width + 18;
+      const hx = h.x;
+      const hy = h.y + bob;
+      ctx.fillStyle = 'rgba(11, 16, 32, 0.72)';
+      ctx.strokeStyle = 'rgba(94, 234, 212, 0.42)';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.roundRect(hx - w / 2, hy - 12, w, 24, 999);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = theme.accent;
+      ctx.fillText(h.text, hx, hy + 0.5);
+    }
+    ctx.restore();
   }
 
   _drawActiveHyphaeChannels(theme) {

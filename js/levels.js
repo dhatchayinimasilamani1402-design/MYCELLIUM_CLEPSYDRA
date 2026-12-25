@@ -247,9 +247,9 @@ window.CLEPSYDRA_LEVELS = [
   },
   {
     id: 5,
-    name: 'The Grand Clepsydra',
-    subtitle: 'Master every clockwork hazard to restore the final vessel',
-    timeLimit: 80,
+    name: 'Mycelium Master',
+    subtitle: 'Conquer every barrier, hazard, and staged gate in the final chamber',
+    timeLimit: 78,
     theme: {
       skyTop: '#240f1e',
       skyBottom: '#421a2c',
@@ -259,19 +259,19 @@ window.CLEPSYDRA_LEVELS = [
       platBody: '#331a25',
       platTrim: '#f0c96b',
     },
-    spawn: { x: 50, y: 430 },
+    spawn: { x: 48, y: 430 },
     goal: { x: 885, y: 92 },
     platforms: [
       { x: 15, y: 480, w: 120, h: 36 },
-      { x: 345, y: 445, w: 110, h: 24 },
+      { x: 345, y: 445, w: 115, h: 24 },
       { x: 750, y: 430, w: 140, h: 24 },
-      { x: 520, y: 285, w: 115, h: 24 },
+      { x: 520, y: 285, w: 120, h: 24 },
       { x: 95, y: 230, w: 115, h: 24 },
       { x: 825, y: 144, w: 120, h: 24 },
     ],
     movingPlatforms: [
-      { x: 590, y: 410, w: 100, h: 20, ax: 560, ay: 420, bx: 630, by: 360, speed: 2.0 },
-      { x: 660, y: 160, w: 105, h: 20, ax: 635, ay: 185, bx: 700, by: 145, speed: 2.1 },
+      { x: 590, y: 410, w: 100, h: 20, ax: 560, ay: 420, bx: 630, by: 360, speed: 2.1 },
+      { x: 660, y: 160, w: 105, h: 20, ax: 635, ay: 185, bx: 700, by: 145, speed: 2.2 },
     ],
     crumblePlatforms: [
       { x: 165, y: 465, w: 72, h: 20 },
@@ -280,26 +280,28 @@ window.CLEPSYDRA_LEVELS = [
       { x: 380, y: 195, w: 85, h: 20 },
     ],
     gears: [
-      { x: 400, y: 380, r: 24, speed: 2.9 },
-      { x: 815, y: 325, r: 25, speed: -3.0 },
+      { x: 400, y: 380, r: 24, speed: 3.0 },
+      { x: 815, y: 325, r: 25, speed: -3.1 },
     ],
     steamVents: [
-      { x: 210, y: 465, w: 26, h: 160, period: 2.7, offset: 0.2 },
-      { x: 565, y: 285, w: 26, h: 155, period: 2.5, offset: 1.0 },
+      { x: 210, y: 465, w: 26, h: 160, period: 2.6, offset: 0.2 },
+      { x: 565, y: 285, w: 26, h: 155, period: 2.4, offset: 1.0 },
     ],
     pendulums: [
-      { pivotX: 300, pivotY: 10, length: 205, bobR: 20, maxAngle: 0.56, speed: 2.35, offset: 0.4 },
-      { pivotX: 520, pivotY: 10, length: 185, bobR: 20, maxAngle: 0.52, speed: 2.45, offset: 1.8 },
+      { pivotX: 300, pivotY: 10, length: 205, bobR: 20, maxAngle: 0.58, speed: 2.4, offset: 0.4 },
+      { pivotX: 520, pivotY: 10, length: 185, bobR: 20, maxAngle: 0.54, speed: 2.5, offset: 1.8 },
     ],
     bouncePads: [
       { x: 788, y: 418, w: 62, h: 12 },
     ],
     gates: [
+      { x: 446, y: 355, w: 14, h: 90, openAt: 0.35 },
+      { x: 624, y: 195, w: 14, h: 90, openAt: 0.7 },
       { x: 838, y: 54, w: 14, h: 90, openAt: 1.0 },
     ],
     barriers: [
-      { x: 395, y: 360, w: 14, h: 85, type: 'red', period: 3.4, offset: 0.2 },
-      { x: 575, y: 200, w: 14, h: 85, type: 'amber', period: 3.2, offset: 0.8 },
+      { x: 395, y: 360, w: 14, h: 85, type: 'red', period: 3.1, offset: 0.2 },
+      { x: 575, y: 200, w: 14, h: 85, type: 'amber', period: 3.0, offset: 0.8 },
       { x: 150, y: 145, w: 14, h: 85, type: 'cyan', period: 4, offset: 0 },
     ],
     shards: [
@@ -311,6 +313,11 @@ window.CLEPSYDRA_LEVELS = [
       { x: 150, y: 186 },
       { x: 420, y: 150 },
       { x: 730, y: 118 },
+    ],
+    hints: [
+      { x: 453, y: 330, text: '35% Gate' },
+      { x: 631, y: 170, text: '70% Gate' },
+      { x: 845, y: 28, text: '100% Final Gate' },
     ],
   },
 ];

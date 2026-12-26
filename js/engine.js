@@ -11,10 +11,10 @@ class GameEngine {
 
     this.W = 960;
     this.H = 540;
-    this.GRAVITY = 1400;
-    this.MOVE_SPEED = 265;
-    this.JUMP_VEL = -560;
-    this.BOUNCE_VEL = -790;
+    this.GRAVITY = 1200;
+    this.MOVE_SPEED = 275;
+    this.JUMP_VEL = -590;
+    this.BOUNCE_VEL = -820;
 
     this.state = 'title'; // 'title' | 'playing' | 'won' | 'lost'
     this.levelIndex = 0;
@@ -43,6 +43,8 @@ class GameEngine {
     this.movingPlatforms = [];
     this.crumblePlatforms = [];
     this.gates = [];
+    this.checkpoints = [];
+    this.respawnPoint = null;
     this.shards = [];
     this.particles = [];
     this.floatingTexts = [];
@@ -177,6 +179,12 @@ class GameEngine {
       openProgress: 0, // 0 = closed, 1 = fully open
       isOpen: false,
     }));
+
+    this.checkpoints = (raw.checkpoints || []).map((cp) => ({
+      ...cp,
+      activated: false,
+    }));
+    this.respawnPoint = { x: raw.spawn.x, y: raw.spawn.y };
 
     this.shards = raw.shards.map((s) => ({
       ...s,
@@ -486,6 +494,18 @@ class GameEngine {
     const hb = this._getPlayerHurtbox();
     p.statusText = this.portalUnlocked ? 'OPEN!' : 'FLOWING';
 
+    // Checkpoints activation
+    for (const cp of this.checkpoints) {
+      if (cp.activated) continue;
+      if (Math.hypot(px - cp.x, py - cp.y) < 32) {
+        cp.activated = true;
+        this.respawnPoint = { x: cp.x - p.w / 2, y: cp.y - p.h + 4 };
+        if (this.sound.portalOpen) this.sound.portalOpen();
+        this._spawnParticles(cp.x, cp.y, '#5eead4', 14, 120);
+        this._spawnText(cp.x, cp.y - 26, 'CHECKPOINT!', '#5eead4');
+      }
+    }
+
     // Hazards: red / amber / cyan barriers
     for (const b of (this.level.barriers || [])) {
       if (!this._overlap(hb, b)) continue;
@@ -595,9 +615,23 @@ class GameEngine {
   }
 
   _onHazardHit(title, sub) {
-    this.shake = 12;
+    this.shake = 10;
     this.sound.hurt();
-    this._spawnParticles(this.player.x + this.player.w / 2, this.player.y + this.player.h / 2, '#fb7185', 22, 180);
+    this._spawnParticles(this.player.x + this.player.w / 2, this.player.y + this.player.h / 2, '#fb7185', 20, 170);
+
+    // If the player has reached a checkpoint, respawn there seamlessly instead of losing the level
+    const hasCheckpoint = this.checkpoints.some((cp) => cp.activated);
+    if (hasCheckpoint && this.respawnPoint && this.timeLeft > 2) {
+      this.player.x = this.respawnPoint.x;
+      this.player.y = this.respawnPoint.y;
+      this.player.vx = 0;
+      this.player.vy = 0;
+      this.player.invuln = 1.0;
+      this._spawnParticles(this.respawnPoint.x + this.player.w / 2, this.respawnPoint.y + this.player.h / 2, '#5eead4', 14, 120);
+      this._spawnText(this.respawnPoint.x + this.player.w / 2, this.respawnPoint.y - 16, 'RESPAWNED', '#5eead4');
+      return;
+    }
+
     this.state = 'lost';
     if (this.callbacks.onGameOver) this.callbacks.onGameOver(title, sub);
   }
@@ -702,6 +736,7 @@ class GameEngine {
       this._drawGears();
       this._drawPendulums();
       this._drawBarriers();
+      this._drawCheckpoints();
       this._drawGates(theme);
       this._drawGoal(theme);
       this._drawShards(theme);
@@ -1179,6 +1214,50 @@ class GameEngine {
       ctx.stroke();
     }
     ctx.restore();
+  }
+
+  _drawCheckpoints() {
+    const ctx = this.ctx;
+    for (const cp of this.checkpoints) {
+      ctx.save();
+      const pulse = 0.75 + 0.25 * Math.sin(this.time * 4);
+      const color = cp.activated ? '#5eead4' : '#94a3b8';
+
+      // Pole
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(cp.x, cp.y + 18);
+      ctx.lineTo(cp.x, cp.y - 16);
+      ctx.stroke();
+
+      // Crystal glow when active
+      if (cp.activated) {
+        const g = ctx.createRadialGradient(cp.x, cp.y - 16, 2, cp.x, cp.y - 16, 24 * pulse);
+        g.addColorStop(0, 'rgba(94, 234, 212, 0.7)');
+        g.addColorStop(1, 'rgba(94, 234, 212, 0)');
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(cp.x, cp.y - 16, 24 * pulse, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Diamond crystal
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(cp.x, cp.y - 26);
+      ctx.lineTo(cp.x + 8, cp.y - 16);
+      ctx.lineTo(cp.x, cp.y - 6);
+      ctx.lineTo(cp.x - 8, cp.y - 16);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.font = 'bold 9px "Segoe UI", system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillStyle = cp.activated ? '#ccfbf1' : '#cbd5e1';
+      ctx.fillText(cp.activated ? 'SAVED' : 'SAVE', cp.x, cp.y - 31);
+      ctx.restore();
+    }
   }
 
   _drawBarriers() {

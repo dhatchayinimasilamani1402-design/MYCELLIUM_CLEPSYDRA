@@ -165,6 +165,9 @@ window.CLEPSYDRA_LEVELS = [
       { x: 85, y: 458, w: 56, h: 12 },
       { x: 785, y: 443, w: 56, h: 12 },
     ],
+    checkpoints: [
+      { x: 465, y: 307 },
+    ],
     gates: [
       { x: 830, y: 80, w: 14, h: 90, openAt: 1.0 },
     ],
@@ -226,6 +229,9 @@ window.CLEPSYDRA_LEVELS = [
     bouncePads: [
       { x: 268, y: 458, w: 64, h: 12 },
       { x: 663, y: 358, w: 64, h: 12 },
+    ],
+    checkpoints: [
+      { x: 440, y: 282 },
     ],
     gates: [
       { x: 540, y: 210, w: 14, h: 90, openAt: 0.5 },
@@ -298,6 +304,9 @@ window.CLEPSYDRA_LEVELS = [
     ],
     bouncePads: [
       { x: 788, y: 418, w: 62, h: 12 },
+    ],
+    checkpoints: [
+      { x: 540, y: 267 },
     ],
     gates: [
       { x: 446, y: 355, w: 14, h: 90, openAt: 0.35 },

@@ -69,9 +69,9 @@ window.CLEPSYDRA_LEVELS = [
     platforms: [
       // Starting hub
       { x: 20, y: 360, w: 125, h: 34 },
-      // Upper lane
-      { x: 200, y: 225, w: 165, h: 26 },
-      { x: 560, y: 200, w: 160, h: 26 },
+      // Upper lane (comfortable 80px step up from starting hub)
+      { x: 195, y: 280, w: 170, h: 26 },
+      { x: 560, y: 255, w: 160, h: 26 },
       // Lower lane
       { x: 200, y: 420, w: 185, h: 28 },
       { x: 455, y: 420, w: 185, h: 28 },
@@ -80,7 +80,7 @@ window.CLEPSYDRA_LEVELS = [
       { x: 785, y: 314, w: 155, h: 32 },
     ],
     movingPlatforms: [
-      { x: 395, y: 210, w: 120, h: 22, ax: 390, ay: 225, bx: 425, by: 195, speed: 1.5 },
+      { x: 395, y: 268, w: 120, h: 22, ax: 390, ay: 280, bx: 425, by: 252, speed: 1.5 },
     ],
     crumblePlatforms: [],
     gears: [
@@ -88,26 +88,28 @@ window.CLEPSYDRA_LEVELS = [
     ],
     steamVents: [],
     pendulums: [],
-    bouncePads: [],
+    bouncePads: [
+      { x: 710, y: 378, w: 56, h: 12 },
+    ],
     gates: [
       { x: 822, y: 224, w: 14, h: 90, openAt: 1.0 },
     ],
     barriers: [
-      { x: 285, y: 145, w: 14, h: 80, type: 'cyan', period: 5, offset: 0 },
-      { x: 640, y: 120, w: 14, h: 80, type: 'amber', period: 4.4, offset: 0 },
+      { x: 285, y: 200, w: 14, h: 80, type: 'cyan', period: 5, offset: 0 },
+      { x: 640, y: 175, w: 14, h: 80, type: 'amber', period: 4.4, offset: 0 },
       { x: 330, y: 340, w: 14, h: 80, type: 'red', period: 4.2, offset: 0.5 },
     ],
     shards: [
-      { x: 245, y: 182 },
-      { x: 455, y: 165 },
-      { x: 685, y: 158 },
+      { x: 245, y: 238 },
+      { x: 455, y: 220 },
+      { x: 685, y: 212 },
       { x: 265, y: 378 },
       { x: 495, y: 378 },
       { x: 745, y: 346 },
     ],
     hints: [
-      { x: 292, y: 118, text: 'CYAN = Boost' },
-      { x: 647, y: 94, text: 'AMBER = Slow' },
+      { x: 292, y: 174, text: 'CYAN = Boost' },
+      { x: 647, y: 150, text: 'AMBER = Slow' },
       { x: 337, y: 314, text: 'RED = Wait for SAFE' },
     ],
   },

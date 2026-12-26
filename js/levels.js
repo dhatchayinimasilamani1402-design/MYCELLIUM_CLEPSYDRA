@@ -1,13 +1,15 @@
 /**
- * 5 unique, progressively challenging levels for Clepsydra.
+ * 5 unique, easy, visually distinct levels for Clepsydra.
+ * Inspired by: Calibration Chamber, Dual Motor Station, Friction Laboratory,
+ * Decay Corridor, and Cyclotron Containment + Isotope Core.
  * Logical canvas dimensions: 960 x 540
  */
 window.CLEPSYDRA_LEVELS = [
   {
     id: 1,
-    name: 'Fungal Introduction',
-    subtitle: 'Follow the glowing path, gather shards, and open the vessel gate',
-    timeLimit: 85,
+    name: 'Calibration Chamber',
+    subtitle: 'Learn to move, jump, and fill the vessel in a calm calibration run',
+    timeLimit: 120,
     theme: {
       skyTop: '#0d2238',
       skyBottom: '#163d52',
@@ -21,8 +23,8 @@ window.CLEPSYDRA_LEVELS = [
     goal: { x: 878, y: 368 },
     platforms: [
       { x: 20, y: 440, w: 260, h: 40 },
-      { x: 325, y: 425, w: 185, h: 32 },
-      { x: 555, y: 410, w: 175, h: 32 },
+      { x: 320, y: 425, w: 195, h: 32 },
+      { x: 550, y: 410, w: 185, h: 32 },
       { x: 770, y: 420, w: 170, h: 40 },
     ],
     movingPlatforms: [],
@@ -31,8 +33,9 @@ window.CLEPSYDRA_LEVELS = [
     steamVents: [],
     pendulums: [],
     bouncePads: [],
+    checkpoints: [],
     gates: [
-      { x: 816, y: 330, w: 14, h: 90, openAt: 1.0 },
+      { x: 816, y: 270, w: 14, h: 150, openAt: 1.0 },
     ],
     barriers: [
       { x: 635, y: 330, w: 14, h: 80, type: 'cyan', period: 5, offset: 0 },
@@ -47,14 +50,14 @@ window.CLEPSYDRA_LEVELS = [
       { x: 135, y: 345, text: '← / → or A / D to Move' },
       { x: 302, y: 345, text: 'SPACE / ↑ to Jump' },
       { x: 465, y: 320, text: 'Collect Shards → Fill Vessel' },
-      { x: 840, y: 278, text: 'Gate Opens at 100%' },
+      { x: 823, y: 252, text: 'Opens at 100%' },
     ],
   },
   {
     id: 2,
-    name: 'Split-Lane Challenge',
-    subtitle: 'Branch across upper and lower lanes to master Red, Amber, and Cyan barriers',
-    timeLimit: 75,
+    name: 'Dual Motor Station',
+    subtitle: 'Ride twin motor bridges across upper and lower power lanes',
+    timeLimit: 120,
     theme: {
       skyTop: '#241812',
       skyBottom: '#422818',
@@ -67,57 +70,52 @@ window.CLEPSYDRA_LEVELS = [
     spawn: { x: 55, y: 310 },
     goal: { x: 882, y: 262 },
     platforms: [
-      // Starting hub
-      { x: 20, y: 360, w: 125, h: 34 },
-      // Upper lane (comfortable 80px step up from starting hub)
-      { x: 195, y: 280, w: 170, h: 26 },
-      { x: 560, y: 255, w: 160, h: 26 },
-      // Lower lane
-      { x: 200, y: 420, w: 185, h: 28 },
-      { x: 455, y: 420, w: 185, h: 28 },
-      { x: 690, y: 390, w: 125, h: 28 },
-      // Exit hub
-      { x: 785, y: 314, w: 155, h: 32 },
+      { x: 20, y: 360, w: 140, h: 34 },
+      { x: 200, y: 280, w: 170, h: 28 },
+      { x: 560, y: 265, w: 165, h: 28 },
+      { x: 200, y: 420, w: 195, h: 28 },
+      { x: 545, y: 400, w: 195, h: 28 },
+      { x: 780, y: 314, w: 160, h: 32 },
     ],
     movingPlatforms: [
-      { x: 395, y: 268, w: 120, h: 22, ax: 390, ay: 280, bx: 425, by: 252, speed: 1.5 },
+      { x: 400, y: 272, w: 125, h: 22, ax: 390, ay: 280, bx: 425, by: 260, speed: 1.1 },
+      { x: 420, y: 410, w: 110, h: 22, ax: 410, ay: 420, bx: 435, by: 395, speed: 1.1 },
     ],
     crumblePlatforms: [],
-    gears: [
-      { x: 545, y: 350, r: 22, speed: -2.0 },
-    ],
+    gears: [],
     steamVents: [],
     pendulums: [],
     bouncePads: [
-      { x: 710, y: 378, w: 56, h: 12 },
+      { x: 665, y: 388, w: 60, h: 12 },
+    ],
+    checkpoints: [
+      { x: 635, y: 247 },
     ],
     gates: [
-      { x: 822, y: 224, w: 14, h: 90, openAt: 1.0 },
+      { x: 822, y: 164, w: 14, h: 150, openAt: 1.0 },
     ],
     barriers: [
       { x: 285, y: 200, w: 14, h: 80, type: 'cyan', period: 5, offset: 0 },
-      { x: 640, y: 175, w: 14, h: 80, type: 'amber', period: 4.4, offset: 0 },
-      { x: 330, y: 340, w: 14, h: 80, type: 'red', period: 4.2, offset: 0.5 },
+      { x: 615, y: 320, w: 14, h: 80, type: 'amber', period: 4.8, offset: 0 },
     ],
     shards: [
       { x: 245, y: 238 },
-      { x: 455, y: 220 },
-      { x: 685, y: 212 },
-      { x: 265, y: 378 },
-      { x: 495, y: 378 },
-      { x: 745, y: 346 },
+      { x: 465, y: 225 },
+      { x: 685, y: 222 },
+      { x: 285, y: 376 },
+      { x: 600, y: 356 },
     ],
     hints: [
       { x: 292, y: 174, text: 'CYAN = Boost' },
-      { x: 647, y: 150, text: 'AMBER = Slow' },
-      { x: 337, y: 314, text: 'RED = Wait for SAFE' },
+      { x: 622, y: 294, text: 'AMBER = Slow' },
+      { x: 829, y: 146, text: 'Opens at 100%' },
     ],
   },
   {
     id: 3,
-    name: 'Fungal Garden',
-    subtitle: 'Ride bounce pads and twin lifts through a vertical fungal tower',
-    timeLimit: 90,
+    name: 'Friction Laboratory',
+    subtitle: 'Test boost and friction fields on wide ascending lab platforms',
+    timeLimit: 120,
     theme: {
       skyTop: '#0b2e26',
       skyBottom: '#1d5444',
@@ -127,63 +125,52 @@ window.CLEPSYDRA_LEVELS = [
       platBody: '#164234',
       platTrim: '#f9a8d4',
     },
-    spawn: { x: 55, y: 420 },
-    goal: { x: 882, y: 122 },
+    spawn: { x: 55, y: 410 },
+    goal: { x: 882, y: 162 },
     platforms: [
-      // Bottom floor pads
-      { x: 20, y: 470, w: 190, h: 36 },
-      { x: 290, y: 470, w: 180, h: 36 },
-      { x: 640, y: 460, w: 180, h: 36 },
-      // Mid-upper vertical tower ledges
-      { x: 40, y: 245, w: 170, h: 28 },
-      { x: 500, y: 255, w: 140, h: 28 },
-      // Top-right exit ledge
-      { x: 760, y: 175, w: 180, h: 32 },
+      { x: 20, y: 460, w: 200, h: 36 },
+      { x: 255, y: 410, w: 185, h: 32 },
+      { x: 485, y: 355, w: 185, h: 30 },
+      { x: 755, y: 215, w: 185, h: 32 },
+      { x: 200, y: 240, w: 190, h: 28 },
     ],
     movingPlatforms: [
-      // Horizontal bridge across upper canopy
-      { x: 240, y: 245, w: 120, h: 22, ax: 230, ay: 245, bx: 365, by: 245, speed: 1.5 },
-      // Vertical lift in center shaft
-      { x: 495, y: 390, w: 115, h: 22, ax: 495, ay: 445, bx: 495, by: 285, speed: 1.4 },
+      { x: 480, y: 225, w: 130, h: 22, ax: 430, ay: 235, bx: 595, by: 220, speed: 1.1 },
     ],
     crumblePlatforms: [],
-    gears: [
-      { x: 380, y: 405, r: 22, speed: 2.0 },
-    ],
+    gears: [],
     steamVents: [],
     pendulums: [],
     bouncePads: [
-      { x: 130, y: 458, w: 62, h: 12 },
-      { x: 735, y: 448, w: 62, h: 12 },
+      { x: 585, y: 343, w: 62, h: 12 },
     ],
     checkpoints: [
-      { x: 570, y: 237 },
+      { x: 530, y: 337 },
     ],
     gates: [
-      { x: 816, y: 15, w: 14, h: 160, openAt: 1.0 },
+      { x: 816, y: 65, w: 14, h: 150, openAt: 1.0 },
     ],
     barriers: [
-      { x: 135, y: 165, w: 14, h: 80, type: 'red', period: 4.0, offset: 0.4 },
+      { x: 345, y: 330, w: 14, h: 80, type: 'amber', period: 4.8, offset: 0 },
+      { x: 295, y: 160, w: 14, h: 80, type: 'cyan', period: 5, offset: 0 },
     ],
     shards: [
-      { x: 75, y: 425 },
-      { x: 315, y: 425 },
-      { x: 675, y: 415 },
-      { x: 90, y: 200 },
-      { x: 340, y: 200 },
-      { x: 705, y: 140 },
+      { x: 160, y: 416 },
+      { x: 310, y: 366 },
+      { x: 545, y: 310 },
+      { x: 245, y: 196 },
+      { x: 525, y: 180 },
     ],
     hints: [
-      { x: 160, y: 432, text: 'Bounce ↑' },
-      { x: 765, y: 422, text: 'Bounce ↑' },
-      { x: 823, y: 196, text: '100% Gate' },
+      { x: 616, y: 318, text: 'Spring Pad ↑' },
+      { x: 823, y: 47, text: 'Opens at 100%' },
     ],
   },
   {
     id: 4,
-    name: 'Crystal Cavern',
-    subtitle: 'Cross the crumbling crystal chain to unlock the 50% lift to the upper vault',
-    timeLimit: 95,
+    name: 'Decay Corridor',
+    subtitle: 'Keep moving across decaying tiles to unlock the upper corridor',
+    timeLimit: 120,
     theme: {
       skyTop: '#0f172a',
       skyBottom: '#1e3a5f',
@@ -196,59 +183,55 @@ window.CLEPSYDRA_LEVELS = [
     spawn: { x: 52, y: 400 },
     goal: { x: 105, y: 138 },
     platforms: [
-      // Lower floor start & right landing
-      { x: 20, y: 450, w: 150, h: 38 },
+      { x: 20, y: 450, w: 165, h: 38 },
       { x: 685, y: 450, w: 255, h: 38 },
-      // Upper vault (accessible only after 50% gate opens)
       { x: 460, y: 225, w: 205, h: 28 },
-      { x: 245, y: 205, w: 165, h: 28 },
-      { x: 30, y: 190, w: 165, h: 32 },
+      { x: 245, y: 205, w: 170, h: 28 },
+      { x: 30, y: 190, w: 170, h: 32 },
     ],
     movingPlatforms: [
-      // Lift up to upper half behind the 50% gate
-      { x: 730, y: 360, w: 120, h: 22, ax: 730, ay: 420, bx: 730, by: 250, speed: 1.5 },
+      { x: 740, y: 360, w: 125, h: 22, ax: 740, ay: 420, bx: 740, by: 250, speed: 1.2 },
     ],
     crumblePlatforms: [
-      { x: 205, y: 445, w: 92, h: 20 },
-      { x: 325, y: 440, w: 92, h: 20 },
-      { x: 445, y: 440, w: 92, h: 20 },
-      { x: 565, y: 445, w: 92, h: 20 },
+      { x: 210, y: 445, w: 98, h: 20 },
+      { x: 330, y: 440, w: 98, h: 20 },
+      { x: 450, y: 440, w: 98, h: 20 },
+      { x: 565, y: 445, w: 98, h: 20 },
     ],
     gears: [],
     steamVents: [],
-    pendulums: [
-      { pivotX: 310, pivotY: 20, length: 240, bobR: 20, maxAngle: 0.45, speed: 1.7, offset: 0 },
-      { pivotX: 540, pivotY: 20, length: 240, bobR: 20, maxAngle: 0.45, speed: 1.7, offset: 1.5 },
-    ],
+    pendulums: [],
     bouncePads: [],
     checkpoints: [
       { x: 880, y: 432 },
       { x: 560, y: 207 },
     ],
     gates: [
-      // Blocks the only route from the lower floor to the moving lift & upper half
       { x: 695, y: 230, w: 14, h: 220, openAt: 0.5 },
+      { x: 165, y: 40, w: 14, h: 150, openAt: 1.0 },
     ],
-    barriers: [],
+    barriers: [
+      { x: 325, y: 125, w: 14, h: 80, type: 'cyan', period: 5, offset: 0 },
+    ],
     shards: [
-      { x: 250, y: 400 },
-      { x: 370, y: 395 },
-      { x: 490, y: 395 },
-      { x: 610, y: 400 },
+      { x: 255, y: 400 },
+      { x: 375, y: 395 },
+      { x: 495, y: 395 },
+      { x: 615, y: 400 },
       { x: 625, y: 180 },
       { x: 330, y: 160 },
-      { x: 165, y: 145 },
     ],
     hints: [
-      { x: 430, y: 350, text: 'Keep Moving!' },
-      { x: 702, y: 215, text: '50% Gate' },
+      { x: 430, y: 380, text: 'Keep Moving!' },
+      { x: 702, y: 212, text: '50% Gate' },
+      { x: 172, y: 22, text: '100% Gate' },
     ],
   },
   {
     id: 5,
-    name: 'Golden Mycelium',
-    subtitle: 'Zigzag up the golden sanctuary to the vessel at the top left',
-    timeLimit: 120,
+    name: 'Cyclotron Containment & Isotope Core',
+    subtitle: 'Zigzag through the containment ring to stabilize the Isotope Core',
+    timeLimit: 150,
     theme: {
       skyTop: '#261a06',
       skyBottom: '#4a310a',
@@ -259,54 +242,49 @@ window.CLEPSYDRA_LEVELS = [
       platTrim: '#fde68a',
     },
     spawn: { x: 48, y: 435 },
-    goal: { x: 60, y: 128 },
+    goal: { x: 68, y: 128 },
     platforms: [
-      { x: 16, y: 475, w: 180, h: 36 },
-      { x: 270, y: 432, w: 160, h: 28 },
-      { x: 500, y: 388, w: 165, h: 28 },
-      { x: 740, y: 342, w: 200, h: 28 },
-      { x: 510, y: 270, w: 165, h: 28 },
-      { x: 285, y: 218, w: 155, h: 28 },
-      { x: 16, y: 164, w: 215, h: 28 },
+      { x: 16, y: 475, w: 185, h: 36 },
+      { x: 265, y: 432, w: 170, h: 28 },
+      { x: 495, y: 388, w: 175, h: 28 },
+      { x: 735, y: 342, w: 205, h: 28 },
+      { x: 505, y: 268, w: 175, h: 28 },
+      { x: 275, y: 216, w: 170, h: 28 },
+      { x: 16, y: 164, w: 220, h: 28 },
     ],
     movingPlatforms: [],
     crumblePlatforms: [],
     gears: [
-      { x: 702, y: 440, r: 21, speed: 2.0 },
+      { x: 702, y: 440, r: 20, speed: 1.4 },
     ],
-    steamVents: [
-      { x: 398, y: 432, w: 24, h: 90, period: 3.6, offset: 0.2 },
-    ],
-    pendulums: [
-      { pivotX: 475, pivotY: 10, length: 100, bobR: 18, maxAngle: 0.5, speed: 1.6, offset: 0 },
-    ],
+    steamVents: [],
+    pendulums: [],
     bouncePads: [],
     checkpoints: [
       { x: 760, y: 324 },
-      { x: 400, y: 200 },
+      { x: 400, y: 198 },
     ],
     gates: [
-      { x: 595, y: 228, w: 14, h: 160, openAt: 0.375 },
+      { x: 595, y: 228, w: 14, h: 160, openAt: 0.4 },
       { x: 130, y: 0, w: 14, h: 164, openAt: 1.0 },
     ],
     barriers: [
       { x: 820, y: 262, w: 14, h: 80, type: 'cyan', period: 5, offset: 0 },
-      { x: 570, y: 190, w: 14, h: 80, type: 'amber', period: 4.0, offset: 0.3 },
-      { x: 345, y: 138, w: 14, h: 80, type: 'red', period: 3.8, offset: 0.6 },
+      { x: 570, y: 188, w: 14, h: 80, type: 'amber', period: 4.6, offset: 0.3 },
+      { x: 345, y: 136, w: 14, h: 80, type: 'red', period: 4.8, offset: 0.6 },
     ],
     shards: [
       { x: 150, y: 438 },
       { x: 325, y: 394 },
       { x: 545, y: 350 },
       { x: 885, y: 304 },
-      { x: 645, y: 232 },
-      { x: 480, y: 190 },
-      { x: 305, y: 180 },
+      { x: 645, y: 230 },
+      { x: 305, y: 178 },
       { x: 190, y: 126 },
     ],
     hints: [
-      { x: 602, y: 208, text: '3 Shards Open Gate' },
-      { x: 137, y: 200, text: 'All Shards' },
+      { x: 602, y: 208, text: '40% Containment Gate' },
+      { x: 137, y: 200, text: 'Isotope Core' },
     ],
   },
 ];

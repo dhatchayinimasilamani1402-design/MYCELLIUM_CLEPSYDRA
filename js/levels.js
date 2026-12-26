@@ -117,7 +117,7 @@ window.CLEPSYDRA_LEVELS = [
     id: 3,
     name: 'Spore Maze',
     subtitle: 'Navigate branching fungal corridors, crumbling bridges, and steam vents',
-    timeLimit: 75,
+    timeLimit: 95,
     theme: {
       skyTop: '#0d261f',
       skyBottom: '#1c4536',
@@ -143,7 +143,7 @@ window.CLEPSYDRA_LEVELS = [
       { x: 805, y: 170, w: 135, h: 28 },
     ],
     movingPlatforms: [
-      { x: 565, y: 230, w: 110, h: 22, ax: 525, ay: 255, bx: 605, by: 190, speed: 1.7 },
+      { x: 565, y: 230, w: 110, h: 22, ax: 525, ay: 255, bx: 605, by: 190, speed: 1.3 },
     ],
     crumblePlatforms: [
       { x: 195, y: 460, w: 80, h: 20 },
@@ -153,12 +153,12 @@ window.CLEPSYDRA_LEVELS = [
       { x: 405, y: 225, w: 90, h: 20 },
     ],
     gears: [
-      { x: 420, y: 390, r: 23, speed: 2.5 },
+      { x: 420, y: 390, r: 23, speed: 1.8 },
     ],
     steamVents: [
-      { x: 225, y: 460, w: 26, h: 155, period: 3.2, offset: 0.0 },
-      { x: 560, y: 455, w: 26, h: 165, period: 3.0, offset: 1.2 },
-      { x: 690, y: 300, w: 26, h: 145, period: 2.8, offset: 0.6 },
+      { x: 225, y: 460, w: 26, h: 155, period: 4.0, offset: 0.0 },
+      { x: 560, y: 455, w: 26, h: 165, period: 3.8, offset: 1.2 },
+      { x: 690, y: 300, w: 26, h: 145, period: 3.6, offset: 0.6 },
     ],
     pendulums: [],
     bouncePads: [
@@ -189,7 +189,7 @@ window.CLEPSYDRA_LEVELS = [
     id: 4,
     name: 'Rapid Siphon',
     subtitle: 'Ride water springs through timed gates and rapid barrier cycles',
-    timeLimit: 68,
+    timeLimit: 95,
     theme: {
       skyTop: '#121536',
       skyBottom: '#23295e',
@@ -210,18 +210,18 @@ window.CLEPSYDRA_LEVELS = [
       { x: 790, y: 150, w: 145, h: 26 },
     ],
     movingPlatforms: [
-      { x: 540, y: 165, w: 110, h: 22, ax: 500, ay: 180, bx: 625, by: 160, speed: 2.0 },
+      { x: 540, y: 165, w: 110, h: 22, ax: 500, ay: 180, bx: 625, by: 160, speed: 1.4 },
     ],
     crumblePlatforms: [
       { x: 315, y: 180, w: 85, h: 20 },
     ],
     gears: [
-      { x: 700, y: 270, r: 26, speed: -2.9 },
+      { x: 700, y: 270, r: 26, speed: -2.0 },
     ],
     steamVents: [],
     pendulums: [
-      { pivotX: 350, pivotY: 20, length: 240, bobR: 22, maxAngle: 0.62, speed: 2.15, offset: 0 },
-      { pivotX: 600, pivotY: 10, length: 225, bobR: 22, maxAngle: 0.58, speed: 2.3, offset: 1.6 },
+      { pivotX: 350, pivotY: 20, length: 240, bobR: 22, maxAngle: 0.56, speed: 1.5, offset: 0 },
+      { pivotX: 600, pivotY: 10, length: 225, bobR: 22, maxAngle: 0.52, speed: 1.6, offset: 1.6 },
     ],
     bouncePads: [
       { x: 268, y: 458, w: 64, h: 12 },
@@ -254,7 +254,7 @@ window.CLEPSYDRA_LEVELS = [
     id: 5,
     name: 'Mycelium Master',
     subtitle: 'Conquer every barrier, hazard, and staged gate in the final chamber',
-    timeLimit: 75,
+    timeLimit: 105,
     theme: {
       skyTop: '#240f1e',
       skyBottom: '#421a2c',
@@ -275,8 +275,8 @@ window.CLEPSYDRA_LEVELS = [
       { x: 825, y: 144, w: 120, h: 24 },
     ],
     movingPlatforms: [
-      { x: 590, y: 410, w: 100, h: 20, ax: 560, ay: 420, bx: 630, by: 360, speed: 2.1 },
-      { x: 660, y: 160, w: 105, h: 20, ax: 635, ay: 185, bx: 700, by: 145, speed: 2.2 },
+      { x: 590, y: 410, w: 100, h: 20, ax: 560, ay: 420, bx: 630, by: 360, speed: 1.5 },
+      { x: 660, y: 160, w: 105, h: 20, ax: 635, ay: 185, bx: 700, by: 145, speed: 1.6 },
     ],
     crumblePlatforms: [
       { x: 165, y: 465, w: 72, h: 20 },
@@ -285,16 +285,16 @@ window.CLEPSYDRA_LEVELS = [
       { x: 380, y: 195, w: 85, h: 20 },
     ],
     gears: [
-      { x: 400, y: 380, r: 24, speed: 3.0 },
-      { x: 815, y: 325, r: 25, speed: -3.1 },
+      { x: 400, y: 380, r: 24, speed: 2.1 },
+      { x: 815, y: 325, r: 25, speed: -2.2 },
     ],
     steamVents: [
-      { x: 210, y: 465, w: 26, h: 160, period: 2.6, offset: 0.2 },
-      { x: 565, y: 285, w: 26, h: 155, period: 2.4, offset: 1.0 },
+      { x: 210, y: 465, w: 26, h: 160, period: 3.6, offset: 0.2 },
+      { x: 565, y: 285, w: 26, h: 155, period: 3.4, offset: 1.0 },
     ],
     pendulums: [
-      { pivotX: 300, pivotY: 10, length: 205, bobR: 20, maxAngle: 0.58, speed: 2.4, offset: 0.4 },
-      { pivotX: 520, pivotY: 10, length: 185, bobR: 20, maxAngle: 0.54, speed: 2.5, offset: 1.8 },
+      { pivotX: 300, pivotY: 10, length: 205, bobR: 20, maxAngle: 0.52, speed: 1.7, offset: 0.4 },
+      { pivotX: 520, pivotY: 10, length: 185, bobR: 20, maxAngle: 0.48, speed: 1.8, offset: 1.8 },
     ],
     bouncePads: [
       { x: 788, y: 418, w: 62, h: 12 },

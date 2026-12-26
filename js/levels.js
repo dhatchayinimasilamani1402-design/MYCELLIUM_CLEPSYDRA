@@ -116,8 +116,8 @@ window.CLEPSYDRA_LEVELS = [
   {
     id: 3,
     name: 'Fungal Garden',
-    subtitle: 'Stroll across wide glowing terraces in a peaceful subterranean garden',
-    timeLimit: 95,
+    subtitle: 'Stroll across wide glowing terraces in a lively subterranean garden',
+    timeLimit: 90,
     theme: {
       skyTop: '#0b2e26',
       skyBottom: '#1d5444',
@@ -130,27 +130,31 @@ window.CLEPSYDRA_LEVELS = [
     spawn: { x: 55, y: 390 },
     goal: { x: 882, y: 196 },
     platforms: [
-      { x: 20, y: 440, w: 190, h: 40 },
-      { x: 235, y: 390, w: 185, h: 34 },
-      { x: 445, y: 340, w: 185, h: 34 },
+      { x: 20, y: 440, w: 185, h: 40 },
+      { x: 235, y: 390, w: 175, h: 34 },
       { x: 645, y: 295, w: 160, h: 32 },
       { x: 775, y: 248, w: 165, h: 36 },
     ],
-    movingPlatforms: [],
+    movingPlatforms: [
+      { x: 445, y: 340, w: 165, h: 26, ax: 430, ay: 345, bx: 465, by: 330, speed: 1.3 },
+    ],
     crumblePlatforms: [],
-    gears: [],
+    gears: [
+      { x: 605, y: 255, r: 21, speed: 1.9 },
+    ],
     steamVents: [],
     pendulums: [],
     bouncePads: [],
     checkpoints: [
-      { x: 525, y: 322 },
+      { x: 320, y: 372 },
     ],
     gates: [
       { x: 822, y: 158, w: 14, h: 90, openAt: 1.0 },
     ],
     barriers: [
       { x: 325, y: 310, w: 14, h: 80, type: 'cyan', period: 5, offset: 0 },
-      { x: 715, y: 215, w: 14, h: 80, type: 'amber', period: 4.5, offset: 0 },
+      { x: 715, y: 215, w: 14, h: 80, type: 'amber', period: 4.4, offset: 0 },
+      { x: 525, y: 255, w: 14, h: 80, type: 'red', period: 4.2, offset: 0.5 },
     ],
     shards: [
       { x: 150, y: 396 },
@@ -168,7 +172,7 @@ window.CLEPSYDRA_LEVELS = [
     id: 4,
     name: 'Crystal Cavern',
     subtitle: 'Leap across glowing crystal ledges and time your path past moving hazards',
-    timeLimit: 95,
+    timeLimit: 90,
     theme: {
       skyTop: '#0f172a',
       skyBottom: '#1e3a5f',
@@ -189,18 +193,22 @@ window.CLEPSYDRA_LEVELS = [
       { x: 775, y: 198, w: 165, h: 32 },
     ],
     movingPlatforms: [
-      { x: 440, y: 390, w: 120, h: 22, ax: 430, ay: 395, bx: 465, by: 375, speed: 1.3 },
+      { x: 440, y: 390, w: 120, h: 22, ax: 430, ay: 395, bx: 465, by: 375, speed: 1.6 },
     ],
     crumblePlatforms: [],
     gears: [
-      { x: 330, y: 330, r: 21, speed: 1.8 },
+      { x: 330, y: 330, r: 21, speed: 2.0 },
+      { x: 560, y: 185, r: 20, speed: -2.0 },
     ],
     steamVents: [],
-    pendulums: [],
+    pendulums: [
+      { pivotX: 395, pivotY: 10, length: 160, bobR: 18, maxAngle: 0.45, speed: 1.6, offset: 0.3 },
+    ],
     bouncePads: [
       { x: 675, y: 363, w: 62, h: 12 },
     ],
     checkpoints: [
+      { x: 625, y: 357 },
       { x: 515, y: 237 },
     ],
     gates: [
@@ -208,7 +216,8 @@ window.CLEPSYDRA_LEVELS = [
     ],
     barriers: [
       { x: 275, y: 155, w: 14, h: 80, type: 'cyan', period: 5, offset: 0 },
-      { x: 635, y: 295, w: 14, h: 80, type: 'red', period: 4.2, offset: 0.4 },
+      { x: 635, y: 295, w: 14, h: 80, type: 'red', period: 3.8, offset: 0.4 },
+      { x: 485, y: 175, w: 14, h: 80, type: 'amber', period: 4.0, offset: 0.8 },
     ],
     shards: [
       { x: 140, y: 406 },
@@ -227,7 +236,7 @@ window.CLEPSYDRA_LEVELS = [
     id: 5,
     name: 'Golden Mycelium',
     subtitle: 'Ascend the glowing golden sanctuary through staged gates and checkpoints',
-    timeLimit: 110,
+    timeLimit: 100,
     theme: {
       skyTop: '#261a06',
       skyBottom: '#4a310a',
@@ -249,17 +258,20 @@ window.CLEPSYDRA_LEVELS = [
       { x: 775, y: 160, w: 165, h: 30 },
     ],
     movingPlatforms: [
-      { x: 645, y: 195, w: 115, h: 22, ax: 635, ay: 220, bx: 660, by: 175, speed: 1.4 },
+      { x: 645, y: 195, w: 115, h: 22, ax: 635, ay: 220, bx: 660, by: 175, speed: 1.7 },
     ],
     crumblePlatforms: [
       { x: 375, y: 225, w: 60, h: 20 },
     ],
     gears: [
-      { x: 315, y: 345, r: 22, speed: 1.9 },
+      { x: 315, y: 345, r: 22, speed: 2.1 },
+      { x: 705, y: 265, r: 21, speed: -2.2 },
     ],
-    steamVents: [],
+    steamVents: [
+      { x: 245, y: 415, w: 24, h: 145, period: 3.6, offset: 0.4 },
+    ],
     pendulums: [
-      { pivotX: 540, pivotY: 10, length: 145, bobR: 18, maxAngle: 0.48, speed: 1.5, offset: 0 },
+      { pivotX: 540, pivotY: 10, length: 145, bobR: 18, maxAngle: 0.5, speed: 1.7, offset: 0 },
     ],
     bouncePads: [
       { x: 745, y: 323, w: 62, h: 12 },
@@ -274,8 +286,8 @@ window.CLEPSYDRA_LEVELS = [
     ],
     barriers: [
       { x: 265, y: 335, w: 14, h: 80, type: 'cyan', period: 5, offset: 0 },
-      { x: 495, y: 295, w: 14, h: 80, type: 'amber', period: 4.2, offset: 0 },
-      { x: 280, y: 135, w: 14, h: 80, type: 'red', period: 4.0, offset: 0.5 },
+      { x: 495, y: 295, w: 14, h: 80, type: 'amber', period: 4.0, offset: 0 },
+      { x: 280, y: 135, w: 14, h: 80, type: 'red', period: 3.8, offset: 0.5 },
     ],
     shards: [
       { x: 135, y: 416 },

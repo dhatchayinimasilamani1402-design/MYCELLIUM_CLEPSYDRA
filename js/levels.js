@@ -293,11 +293,11 @@ window.CLEPSYDRA_LEVELS = [
       { x: 810, y: 378, w: 58, h: 12 },
     ],
     checkpoints: [
-      { x: 510, y: 432 },
+      { x: 470, y: 432 },
       { x: 525, y: 252 },
     ],
     gates: [
-      { x: 525, y: 300, w: 14, h: 150, openAt: 0.4 },
+      { x: 525, y: 300, w: 14, h: 150, openAt: 0.25 },
       { x: 816, y: 0, w: 14, h: 150, openAt: 1.0 },
     ],
     barriers: [
@@ -316,7 +316,7 @@ window.CLEPSYDRA_LEVELS = [
       { x: 685, y: 125 },
     ],
     hints: [
-      { x: 532, y: 282, text: '40% Gate' },
+      { x: 532, y: 282, text: '25% Gate' },
       { x: 823, y: 168, text: '100% Final Gate' },
     ],
   },
